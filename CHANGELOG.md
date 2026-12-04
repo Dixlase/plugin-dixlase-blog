@@ -5,6 +5,16 @@ All notable changes to the Dixlase Blog plugin are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this plugin follows Semantic Versioning.
 
+## [Unreleased]
+
+### Added
+
+- The translation editor's "Preview" button for a post opens the site view in the requested
+  locale, with the field values the editor is currently showing standing in for the stored
+  translation. Opt in to the editor's `multilingual_content` preview flow by declaring
+  `preview_route` on the `dixlase-blog:post` entry in `plugin.json`, and the button appears
+  as soon as a translation provider that reads the key is installed (#266).
+
 ## [0.4.2] — 2026-11-23
 
 ### Upgrade notes
