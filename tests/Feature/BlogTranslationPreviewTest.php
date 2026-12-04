@@ -212,12 +212,14 @@ class BlogTranslationPreviewTest extends TestCase
         $this->actingAs($this->member(MemberRole::EDITOR), 'member');
         $post = $this->storedPost();
 
-        $this->post('/admin-custom/blog/translation-preview', [
+        $this->postJson('/admin-custom/blog/translation-preview', [
             'locale' => 'ja',
             'translatable_type' => 'dixlase-blog:category',
             'translatable_id' => $post->id,
             'fields' => ['title' => 'Draft'],
-        ])->assertStatus(422);
+        ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('translatable_type');
     }
 
     public function test_an_unsupported_locale_is_rejected(): void
@@ -225,12 +227,14 @@ class BlogTranslationPreviewTest extends TestCase
         $this->actingAs($this->member(MemberRole::EDITOR), 'member');
         $post = $this->storedPost();
 
-        $this->post('/admin-custom/blog/translation-preview', [
+        $this->postJson('/admin-custom/blog/translation-preview', [
             'locale' => 'xx',
             'translatable_type' => 'dixlase-blog:post',
             'translatable_id' => $post->id,
             'fields' => ['title' => 'Draft'],
-        ])->assertStatus(422);
+        ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('locale');
     }
 
     public function test_the_preview_is_hidden_from_visitors_and_contributors(): void
