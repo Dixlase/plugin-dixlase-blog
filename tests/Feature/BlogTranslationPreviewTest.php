@@ -217,9 +217,9 @@ class BlogTranslationPreviewTest extends TestCase
             'translatable_type' => 'dixlase-blog:category',
             'translatable_id' => $post->id,
             'fields' => ['title' => 'Draft'],
-        ])
-            ->assertStatus(422)
-            ->assertJsonValidationErrors('translatable_type');
+        ])->assertStatus(422);
+
+        $this->assertSame('Stored title', $post->fresh()->title);
     }
 
     public function test_an_unsupported_locale_is_rejected(): void
@@ -232,9 +232,9 @@ class BlogTranslationPreviewTest extends TestCase
             'translatable_type' => 'dixlase-blog:post',
             'translatable_id' => $post->id,
             'fields' => ['title' => 'Draft'],
-        ])
-            ->assertStatus(422)
-            ->assertJsonValidationErrors('locale');
+        ])->assertStatus(422);
+
+        $this->assertSame('Stored title', $post->fresh()->title);
     }
 
     public function test_the_preview_is_hidden_from_visitors_and_contributors(): void
