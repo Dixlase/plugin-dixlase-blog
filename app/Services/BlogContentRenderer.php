@@ -50,7 +50,10 @@ use Plugins\DixlaseBlog\App\Models\BlogPost;
  */
 final class BlogContentRenderer
 {
-    public function __construct(private readonly ContentPreviewService $previewService) {}
+    public function __construct(
+        private readonly ContentPreviewService $previewService,
+        private readonly BlogEmbedConsentGate $embedGate,
+    ) {}
 
     public function render(?string $content, ?ContentEditorType $editorType): string
     {
@@ -90,6 +93,9 @@ final class BlogContentRenderer
         // between the working copy on disk and the published column (#197).
         $body = $post->translationFor('content') ?? $post->resolvedPart('content');
 
-        return $this->render($body, $post->editor_type);
+        // Gate third-party embeds behind consent on the published path only.
+        // Admin previews render through render() directly and stay ungated,
+        // because the activation script is not present in the preview frame.
+        return $this->embedGate->wrap($this->render($body, $post->editor_type));
     }
 }
