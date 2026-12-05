@@ -95,6 +95,23 @@ trait HasLocalizedFields
         return str_replace('_', '-', $shown);
     }
 
+    /**
+     * Prime the overlay cache for a locale from the given values, so
+     * translationFor() and localized() return them in place of whatever
+     * the TranslationResolver would. The translation editor's "Preview"
+     * button uses this to render the unsaved translation against the live
+     * post without touching storage.
+     *
+     * @param  array<string, mixed>  $fields
+     */
+    public function primePreviewOverlays(string $locale, array $fields): void
+    {
+        foreach ($fields as $field => $value) {
+            $key = $locale.'|'.$field;
+            $this->localizedOverlays[$key] = is_string($value) && trim($value) !== '' ? $value : null;
+        }
+    }
+
     protected function resolveOverlay(string $field, string $locale): ?string
     {
         if (! $this->exists || $locale === $this->sourceLocale() || ! App::bound(TranslationResolver::class)) {

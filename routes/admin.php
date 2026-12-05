@@ -86,6 +86,13 @@ Route::name('dixlase-blog::admin.')
         Route::post('/blog/preview-page/{post?}', [DixlaseBlogFrontController::class, 'previewForm'])
             ->whereNumber('post')
             ->name('blog.previewForm');
+        // The translation editor's "Preview" button for posts: the editor
+        // posts the current field values here for a non-source locale. The
+        // multilingual_content contract calls route($name) with no
+        // arguments, so no URL parameter — the post id arrives as
+        // translatable_id in the body.
+        Route::post('/blog/translation-preview', [DixlaseBlogFrontController::class, 'translationPreview'])
+            ->name('blog.translationPreview');
 
         // ===== Trash =====
         Route::get('/blog/trash', [DixlaseBlogAdminPostsController::class, 'trash'])->name('blog.trash');
