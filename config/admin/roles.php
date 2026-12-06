@@ -88,6 +88,10 @@ return [
                 'previewFrame' => $editor,
                 'previewPage' => $editor,
                 'previewForm' => $editor,
+                // The translation editor's Preview button posts here for a
+                // non-source locale; the same authoring role as the other
+                // preview routes.
+                'translationPreview' => $editor,
                 // Soft delete: the post goes to the trash and can be restored.
                 'destroy' => $editor,
 

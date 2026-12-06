@@ -28,11 +28,11 @@ use App\Services\PermissionRegistry;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Routing\Controller;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
-use Illuminate\Routing\Controller;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Plugins\DixlaseBlog\App\Http\Requests\Front\BlogCommentStoreRequest;
@@ -66,8 +66,7 @@ class DixlaseBlogFrontController extends Controller
         private readonly BlogComments $comments,
         private readonly BlogFullPosts $fullPosts,
         private readonly BlogIndexListing $listing,
-    ) {
-    }
+    ) {}
 
     public function index(): View
     {
@@ -242,6 +241,56 @@ class DixlaseBlogFrontController extends Controller
             ->view('dixlase-blog::front.show', array_merge($this->postViewData($request, $post, $this->renderer->render($post->content, $editorType)), [
                 'isPreview' => true,
                 'previewRunsScript' => $canAuthorScripts,
+                'adminEditUrl' => $this->adminEditUrl($post),
+                'adminEditCloses' => true,
+            ]))
+            ->header('X-Robots-Tag', 'noindex, nofollow')
+            ->header('Cache-Control', 'no-store, private');
+    }
+
+    /**
+     * The translation editor's "Preview" button for posts: the editor
+     * posts the field values of a non-source locale, and the page is
+     * rendered in that locale with those values standing in for the
+     * stored translation. Nothing is written — the overlays live in
+     * memory on the model only. Fields not sent fall through to the
+     * stored translation, and from there to the source text.
+     */
+    public function translationPreview(Request $request): Response
+    {
+        $member = $this->comments->siteCommenter();
+        abort_if($member === null, 404);
+
+        $data = $request->validate([
+            'locale' => ['required', 'string', Rule::in(LocaleHelper::supportedLocales())],
+            'translatable_type' => ['required', 'string', Rule::in(['dixlase-blog:post'])],
+            'translatable_id' => ['required', 'integer'],
+            'fields' => ['array'],
+            'fields.title' => ['nullable', 'string', 'max:255'],
+            'fields.excerpt' => ['nullable', 'string', 'max:500'],
+            'fields.content' => ['nullable', 'string', 'max:500000'],
+            'fields.seo_description' => ['nullable', 'string', 'max:300'],
+            'fields.featured_media_id' => ['nullable', 'integer'],
+            'fields.seo_ogp_media_id' => ['nullable', 'integer'],
+        ]);
+
+        $post = BlogPost::query()
+            ->with(['categories', 'tags', 'featuredMedia', 'author'])
+            ->findOrFail((int) $data['translatable_id']);
+
+        $overlays = [];
+        foreach ($data['fields'] ?? [] as $field => $value) {
+            $overlays[$field] = $value === null ? null : (string) $value;
+        }
+        $post->primePreviewOverlays($data['locale'], $overlays);
+
+        App::setLocale($data['locale']);
+        URL::defaults(['locale' => $data['locale']]);
+
+        return response()
+            ->view('dixlase-blog::front.show', array_merge($this->postViewData($request, $post), [
+                'isPreview' => true,
+                'previewRunsScript' => BlogScriptAuthoringPolicy::canAuthorScripts($member),
                 'adminEditUrl' => $this->adminEditUrl($post),
                 'adminEditCloses' => true,
             ]))

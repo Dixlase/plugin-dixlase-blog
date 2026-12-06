@@ -53,6 +53,7 @@
                 "key": "dixlase-blog:post",
                 "model": "Plugins\\DixlaseBlog\\App\\Models\\BlogPost",
                 "label_field": "title",
+                "preview_route": "dixlase-blog::admin.blog.translationPreview",
                 "fields": [
                     {
                         "name": "title",
