@@ -51,6 +51,15 @@ class BlogEmbedConsentGateTest extends TestCase
     /** Static X link card: no external request, must never be wrapped. */
     private const X_CARD = '<p class="dls-embed dls-embed-card dls-embed-x"><a href="https://x.com/a/status/1" target="_blank" rel="noopener noreferrer"><strong>x.com</strong><span>/a/status/1</span></a></p>';
 
+    /** A raw, author-pasted official X embed: a tweet blockquote. */
+    private const TWEET = '<blockquote class="twitter-tweet"><a href="https://twitter.com/jack/status/20"></a></blockquote>';
+
+    /** X's widgets.js loader (platform.twitter.com, double-quoted, attrs). */
+    private const X_LOADER = '<script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>';
+
+    /** The same loader on platform.x.com, protocol-relative, single-quoted. */
+    private const X_LOADER_ALT = "<script src='//platform.x.com/widgets.js'></script>";
+
     private function gate(): BlogEmbedConsentGate
     {
         return app(BlogEmbedConsentGate::class);
@@ -164,5 +173,157 @@ class BlogEmbedConsentGateTest extends TestCase
 
         $this->assertSame(2, substr_count($out, 'data-dxlc-embed="embed_youtube"'));
         $this->assertSame(2, substr_count($out, '<template data-dxlc-embed-content>'));
+    }
+
+    public function test_raw_x_embed_is_wrapped_with_loader_inside_template(): void
+    {
+        $this->bindProvider(true);
+
+        $out = $this->gate()->wrap(self::TWEET.self::X_LOADER);
+
+        $this->assertStringContainsString('data-dxlc-embed="embed_x"', $out);
+        $this->assertStringContainsString('data-dxlc-provider="X Corp."', $out);
+        // The tweet and a copy of the loader live inside the template.
+        $this->assertMatchesRegularExpression(
+            '#data-dxlc-embed="embed_x"[^>]*>\s*<template data-dxlc-embed-content><blockquote class="twitter-tweet">.*?widgets\.js.*?</template>#s',
+            $out,
+        );
+        // No standalone loader survives: every widgets.js is a wrapper's copy.
+        $this->assertSame(
+            substr_count($out, 'data-dxlc-embed="embed_x"'),
+            substr_count($out, 'widgets.js'),
+        );
+    }
+
+    public function test_two_tweets_sharing_one_loader_are_each_wrapped(): void
+    {
+        $this->bindProvider(true);
+
+        $out = $this->gate()->wrap(self::TWEET.'<p>between</p>'.self::TWEET.self::X_LOADER);
+
+        $this->assertSame(2, substr_count($out, 'data-dxlc-embed="embed_x"'));
+        // Two wrappers, each carrying one loader copy; no standalone loader.
+        $this->assertSame(2, substr_count($out, 'widgets.js'));
+    }
+
+    public function test_one_loader_per_tweet_is_handled(): void
+    {
+        $this->bindProvider(true);
+
+        $out = $this->gate()->wrap(self::TWEET.self::X_LOADER.self::TWEET.self::X_LOADER);
+
+        $this->assertSame(2, substr_count($out, 'data-dxlc-embed="embed_x"'));
+        $this->assertSame(2, substr_count($out, 'widgets.js'));
+    }
+
+    public function test_loader_before_tweet_is_handled(): void
+    {
+        $this->bindProvider(true);
+
+        $out = $this->gate()->wrap(self::X_LOADER.self::TWEET);
+
+        $this->assertSame(1, substr_count($out, 'data-dxlc-embed="embed_x"'));
+        $this->assertSame(1, substr_count($out, 'widgets.js'));
+    }
+
+    public function test_twitter_video_and_multiclass_and_alt_loader_are_recognised(): void
+    {
+        $this->bindProvider(true);
+
+        $tweet = '<blockquote class="tw-align-center twitter-video"><a href="x"></a></blockquote>';
+        $out = $this->gate()->wrap($tweet.self::X_LOADER_ALT);
+
+        $this->assertSame(1, substr_count($out, 'data-dxlc-embed="embed_x"'));
+    }
+
+    public function test_tweet_without_a_loader_is_left_alone(): void
+    {
+        $this->bindProvider(true);
+
+        // A bare blockquote transmits nothing on load: a static quote.
+        $this->assertSame(self::TWEET, $this->gate()->wrap(self::TWEET));
+    }
+
+    public function test_loader_without_a_tweet_is_left_alone(): void
+    {
+        $this->bindProvider(true);
+
+        $this->assertSame(self::X_LOADER, $this->gate()->wrap(self::X_LOADER));
+    }
+
+    public function test_lookalike_class_is_not_wrapped(): void
+    {
+        $this->bindProvider(true);
+
+        $html = '<blockquote class="my-twitter-tweet-x">not a tweet</blockquote>'.self::X_LOADER;
+
+        $this->assertStringNotContainsString('data-dxlc-embed="embed_x"', $this->gate()->wrap($html));
+    }
+
+    public function test_raw_x_inside_a_code_block_or_comment_is_left_alone(): void
+    {
+        $this->bindProvider(true);
+
+        $pre = '<pre>'.self::TWEET.self::X_LOADER.'</pre>';
+        $this->assertSame($pre, $this->gate()->wrap($pre));
+
+        $comment = '<!-- '.self::TWEET.self::X_LOADER.' -->';
+        $this->assertSame($comment, $this->gate()->wrap($comment));
+    }
+
+    public function test_an_unrelated_script_is_preserved(): void
+    {
+        $this->bindProvider(true);
+
+        $html = '<script>var label = "twitter-tweet";</script>'.self::TWEET.self::X_LOADER;
+
+        $out = $this->gate()->wrap($html);
+
+        $this->assertStringContainsString('<script>var label = "twitter-tweet";</script>', $out);
+        $this->assertSame(1, substr_count($out, 'data-dxlc-embed="embed_x"'));
+    }
+
+    public function test_raw_x_embed_is_idempotent(): void
+    {
+        $this->bindProvider(true);
+
+        $once = $this->gate()->wrap(self::TWEET.self::X_LOADER);
+        $twice = $this->gate()->wrap($once);
+
+        $this->assertSame($once, $twice);
+        $this->assertSame(1, substr_count($twice, 'data-dxlc-embed="embed_x"'));
+    }
+
+    public function test_youtube_and_x_in_one_body_are_both_wrapped(): void
+    {
+        $this->bindProvider(true);
+
+        $out = $this->gate()->wrap(self::YOUTUBE.self::TWEET.self::X_LOADER);
+
+        $this->assertSame(1, substr_count($out, 'data-dxlc-embed="embed_youtube"'));
+        $this->assertSame(1, substr_count($out, 'data-dxlc-embed="embed_x"'));
+    }
+
+    public function test_raw_x_is_not_wrapped_without_a_provider_or_when_banner_off(): void
+    {
+        $html = self::TWEET.self::X_LOADER;
+
+        // No provider bound.
+        $this->assertSame($html, $this->gate()->wrap($html));
+
+        // Provider bound but banner disabled.
+        $this->bindProvider(false);
+        $this->assertSame($html, $this->gate()->wrap($html));
+    }
+
+    public function test_static_x_card_is_never_wrapped_even_beside_a_tweet(): void
+    {
+        $this->bindProvider(true);
+
+        $out = $this->gate()->wrap(self::X_CARD.self::TWEET.self::X_LOADER);
+
+        // The tweet is gated; the static card is untouched.
+        $this->assertStringContainsString(self::X_CARD, $out);
+        $this->assertSame(1, substr_count($out, 'data-dxlc-embed="embed_x"'));
     }
 }
