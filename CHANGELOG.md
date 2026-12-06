@@ -5,10 +5,22 @@ All notable changes to the Dixlase Blog plugin are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this plugin follows Semantic Versioning.
 
-## [Unreleased]
+## [0.5.0] — 2026-12-06
+
+### Upgrade notes
+
+- 0.5.0 is a minor release named by the maintainer. Nothing breaks, but on a site where the
+  Dixlase Cookie banner is on, YouTube and X embeds in posts now wait for the visitor's consent.
+  Install Dixlase Cookie 0.2.0 or later first: the X embed needs its script re-run on consent.
 
 ### Added
 
+- YouTube embeds in a post body load only after the visitor allows the `embed_youtube`
+  category in the Cookie banner; until then a placeholder with a "Show content" button is shown
+  (#268). Without an active cookie-consent banner, embeds render as before.
+- X posts pasted into a post body (the official `twitter-tweet` blockquote with `widgets.js`)
+  are held back the same way until the visitor allows `embed_x` (#270). Showing them also needs
+  the X hosts in the site's CSP custom directives.
 - The translation editor's "Preview" button for a post opens the site view in the requested
   locale, with the field values the editor is currently showing standing in for the stored
   translation. Opt in to the editor's `multilingual_content` preview flow by declaring
