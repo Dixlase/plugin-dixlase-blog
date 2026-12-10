@@ -201,6 +201,47 @@ class BlogAdminScreensTest extends TestCase
             ->assertDontSee(__('dixlase-blog::admin.post.url_not_public'));
     }
 
+    public function test_a_visible_post_names_its_public_url_under_the_preview_button(): void
+    {
+        $this->actingAs(Member::factory()->create(['role' => MemberRole::ADMIN, 'status' => 1]));
+        $draft = app(BlogPostService::class)->create([
+            'title' => 'Draft post',
+            'slug' => 'draft-post',
+            'content' => 'Body',
+            'editor_type' => 'markdown',
+            'status' => 'draft',
+        ], null);
+
+        $public = route('dixlase-blog::front.show', ['slug' => $this->post->slug]);
+        $this->get(route('dixlase-blog::admin.blog.edit', ['post' => $this->post->id]))->assertOk()
+            ->assertSeeInOrder([
+                __('dixlase-blog::admin.post_form.preview_button'),
+                __('dixlase-blog::admin.post_form.public_url_label'),
+                $public,
+                __('dixlase-blog::admin.post_form.meta_section'),
+            ])
+            ->assertSee('data-blog-public-url', false);
+
+        // A draft and a new post have no public page yet.
+        $this->get(route('dixlase-blog::admin.blog.edit', ['post' => $draft->id]))->assertOk()
+            ->assertDontSee('data-blog-public-url', false);
+        $this->get(route('dixlase-blog::admin.blog.create'))->assertOk()
+            ->assertDontSee('data-blog-public-url', false);
+    }
+
+    public function test_the_title_sits_in_the_centre_column_above_the_body(): void
+    {
+        $this->actingAs(Member::factory()->create(['role' => MemberRole::ADMIN, 'status' => 1]));
+
+        // The title comes before the editor, and the sidebar after both.
+        $this->get(route('dixlase-blog::admin.blog.create'))->assertOk()
+            ->assertSeeInOrder([
+                'id="title"',
+                'dixlase-blog-editor',
+                __('dixlase-blog::admin.post_form.preview_button'),
+            ], false);
+    }
+
     public function test_the_post_sidebar_is_grouped_into_collapsible_sections(): void
     {
         $this->actingAs(Member::factory()->create(['role' => MemberRole::ADMIN, 'status' => 1]));
@@ -214,12 +255,18 @@ class BlogAdminScreensTest extends TestCase
             __('dixlase-blog::admin.post_form.classification_section'),
             __('dixlase-blog::admin.post_form.media_section'),
             __('dixlase-blog::admin.post_form.post_info_section'),
+            __('dixlase-blog::admin.post_form.listing_section'),
+            __('dixlase-blog::admin.post.pinned_label'),
+            __('dixlase-blog::admin.post.comment_status_label'),
             __('dixlase-blog::admin.post_form.publish_section'),
+            __('dixlase-blog::admin.post.status_label'),
+            __('dixlase-blog::admin.post.published_at_label'),
+            __('dixlase-blog::admin.post.closed_at_label'),
         ]);
 
-        // Title and publish settings start open, the rest closed.
+        // Listing and publish settings start open, the rest closed.
         $html = $response->getContent();
-        foreach (['title' => '1', 'classification' => '0', 'featured' => '0', 'info' => '0', 'publish' => '1'] as $key => $open) {
+        foreach (['slug' => '0', 'classification' => '0', 'featured' => '0', 'info' => '0', 'listing' => '1', 'publish' => '1'] as $key => $open) {
             $this->assertMatchesRegularExpression(
                 '/data-open="'.$open.'"\s+data-force-open="0"\s+data-remember-key="dixlase-blog\.post\.'.$key.'"/',
                 $html,

@@ -11,8 +11,9 @@ button is a core <x-content-editor.sidebar-section>, which opens and
 closes, shows a summary while closed, opens when one of its fields has
 an error and remembers the viewer's choice (#201):
 
-  -  Preview          (always shown; opens the form in a new tab)
-  1. Title / slug / excerpt              open
+  -  Preview          (always shown; opens the form in a new tab,
+                      and names the public URL of a visible post)
+  1. Slug / excerpt                      closed
   2. Classification   categories, tags   closed
   3. Featured image                      closed
   4. SEO              (SEO integration)  closed
@@ -20,7 +21,9 @@ an error and remembers the viewer's choice (#201):
                       (multilingual, or a translate button)    closed
   6. Post info        author, dates, URL, editor type, storage,
                       revisions link    closed
-  7. Publish settings (bottom, per operator request)            open
+  7. Listing and comments  pinned, comments                    open
+  8. Publish settings status, publish and close dates (bottom,
+                      per operator request)                    open
 
 Read-only facts (editor type) sit in post info and the language
 actions in their own section, so no section mixes the two.
@@ -30,9 +33,8 @@ loses content fidelity (Markdown <-> HTML round-trip is lossy), so the
 editor selector is hidden in edit mode (see _form.blade.php). The
 locked badge in post info surfaces "what editor this post is in".
 
-Title moved out of the centre column on operator request -- the centre
-is now the body editor only. The Title field stays required so server-
-side validation continues to enforce it.
+The title sits in the centre column, above the body editor, as the
+other content editors lay it out (#274); see _form.blade.php.
 --}}
 
 @php
@@ -107,6 +109,13 @@ side validation continues to enforce it.
         ? __('dixlase-blog::admin.post_form.summary_set')
         : __('dixlase-blog::admin.post_form.summary_none');
 
+    $isPinned = (bool) old('is_pinned', $post->is_pinned ?? false);
+    $commentStatusValue = (string) old('comment_status', $post->comment_status ?? 'inherit');
+    $listingSummary = collect([
+        $isPinned ? __('dixlase-blog::admin.post_form.summary_pinned') : null,
+        ($commentStatusOptions ?? [])[$commentStatusValue] ?? null,
+    ])->filter()->implode(' · ');
+
     $postInfoSummary = collect([
         $isEditMode && $editorTypeEnum ? __($editorTypeEnum->translationKey()) : null,
         ! empty($showStorageChoice) ? ($storageOptions[$storageTypeValue]['label'] ?? null) : null,
@@ -126,31 +135,33 @@ side validation continues to enforce it.
         :help="__('dixlase-blog::admin.post_form.preview_help')"
     />
 
-    {{-- ===== 1. Title / Slug / Excerpt ===== --}}
+    {{-- Where a visible post can be read. A draft or a scheduled post has
+         no public page yet, and post info names its address instead. --}}
+    @if ($isEditMode && $post->isCurrentlyVisible())
+        <div class="mt-3" data-blog-public-url>
+            <p class="text-xs font-semibold text-gray-700 dark:text-gray-300">{{ __('dixlase-blog::admin.post_form.public_url_label') }}</p>
+            <p class="mt-1 flex min-w-0 items-center gap-2 text-xs">
+                <span class="truncate text-gray-600 dark:text-gray-400" title="{{ $postPublicUrl }}">{{ $postPublicUrl }}</span>
+                <a href="{{ $postPublicUrl }}" target="_blank" rel="noopener"
+                   class="shrink-0 text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
+                   title="{{ __('dixlase-blog::admin.post_form.public_url_open') }}"
+                   aria-label="{{ __('dixlase-blog::admin.post_form.public_url_open') }}">
+                    <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                </a>
+            </p>
+        </div>
+    @endif
+
+    {{-- ===== 1. Slug / Excerpt ===== --}}
     <x-content-editor.sidebar-section
         :title="__('dixlase-blog::admin.post_form.meta_section')"
-        icon="fas fa-heading"
-        :open="true"
-        :summary="\Illuminate\Support\Str::limit((string) old('title', $post->title), 40)"
-        :errorFields="['title', 'slug', 'excerpt']"
-        rememberKey="dixlase-blog.post.title"
+        icon="fas fa-link"
+        :summary="(string) old('slug', $post->slug)"
+        :errorFields="['slug', 'excerpt']"
+        rememberKey="dixlase-blog.post.slug"
     >
-        {{-- Title --}}
-        {{-- blogPreviewTitle sends the title to the live preview. --}}
-        <div x-data="blogPreviewTitle" data-input-id="title">
-            <x-form-label :for="'title'" :text="__('dixlase-blog::admin.post.title_label')" :required="true" />
-            <x-form-text
-                id="title"
-                name="title"
-                :value="old('title', $post->title)"
-                :placeholder="__('dixlase-blog::admin.post.title_placeholder')"
-                required
-            />
-            <x-form-error name="title" />
-        </div>
-
         {{-- Slug --}}
-        <div class="mt-4">
+        <div>
             <x-form-label :for="'slug'" :text="__('dixlase-blog::admin.post.slug_label')" />
             <x-form-text
                 id="slug"
@@ -431,13 +442,48 @@ side validation continues to enforce it.
         </x-content-editor.sidebar-section>
     @endif
 
-    {{-- ===== 7. Publish settings (bottom, per operator request) ===== --}}
+    {{-- ===== 7. Listing and comments: how the post is shown ===== --}}
+    <x-content-editor.sidebar-section
+        :title="__('dixlase-blog::admin.post_form.listing_section')"
+        icon="fas fa-thumbtack"
+        :open="true"
+        :summary="$listingSummary"
+        :errorFields="['is_pinned', 'comment_status']"
+        rememberKey="dixlase-blog.post.listing"
+    >
+        {{-- Pinned: listed first on the blog index --}}
+        <div>
+            <x-form-toggle
+                id="is_pinned"
+                name="is_pinned"
+                :label="__('dixlase-blog::admin.post.pinned_label')"
+                :checked="$isPinned"
+            />
+            <x-form-help-text :text="__('dixlase-blog::admin.post.pinned_help')" />
+            <x-form-error name="is_pinned" />
+        </div>
+
+        {{-- Comments: the blog setting, or open / closed for this post --}}
+        <div class="mt-4">
+            <x-form-label :for="'comment_status'" :text="__('dixlase-blog::admin.post.comment_status_label')" />
+            <x-form-select
+                id="comment_status"
+                name="comment_status"
+                :options="$commentStatusOptions"
+                :value="$commentStatusValue"
+            />
+            <x-form-error name="comment_status" />
+        </div>
+    </x-content-editor.sidebar-section>
+
+    {{-- ===== 8. Publish settings: when the post is shown (bottom, per
+         operator request) ===== --}}
     <x-content-editor.sidebar-section
         :title="__('dixlase-blog::admin.post_form.publish_section')"
         icon="fas fa-calendar-check"
         :open="true"
         :summary="$publishSummary"
-        :errorFields="['status', 'is_pinned', 'comment_status', 'published_at', 'closed_at']"
+        :errorFields="['status', 'published_at', 'closed_at']"
         rememberKey="dixlase-blog.post.publish"
     >
         {{-- Status --}}
@@ -453,30 +499,6 @@ side validation continues to enforce it.
             @unless ($canPublish ?? true)
                 <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ __('dixlase-blog::admin.post.drafts_only_hint') }}</p>
             @endunless
-        </div>
-
-        {{-- Pinned: listed first on the blog index --}}
-        <div class="mt-4">
-            <x-form-toggle
-                id="is_pinned"
-                name="is_pinned"
-                :label="__('dixlase-blog::admin.post.pinned_label')"
-                :checked="(bool) old('is_pinned', $post->is_pinned ?? false)"
-            />
-            <x-form-help-text :text="__('dixlase-blog::admin.post.pinned_help')" />
-            <x-form-error name="is_pinned" />
-        </div>
-
-        {{-- Comments: the blog setting, or open / closed for this post --}}
-        <div class="mt-4">
-            <x-form-label :for="'comment_status'" :text="__('dixlase-blog::admin.post.comment_status_label')" />
-            <x-form-select
-                id="comment_status"
-                name="comment_status"
-                :options="$commentStatusOptions"
-                :value="old('comment_status', $post->comment_status ?? 'inherit')"
-            />
-            <x-form-error name="comment_status" />
         </div>
 
         {{-- Publish at --}}

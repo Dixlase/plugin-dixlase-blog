@@ -59,7 +59,7 @@ which may hold changes made outside the admin; saving publishes them.
     @method('PUT')
 @endif
 
-{{-- ===== Centre column: shared editor with live preview ===== --}}
+{{-- ===== Centre column: title, then the shared editor with live preview ===== --}}
 @push('styles')
 <style @cspNonce>
 /* Let the main column shrink below the preview iframe's width, so it
@@ -69,6 +69,20 @@ which may hold changes made outside the admin; saving publishes them.
 #admin-main-content { min-width: 0; }
 </style>
 @endpush
+
+{{-- Title, above the body as the other content editors place it (#274).
+     blogPreviewTitle sends it to the live preview. --}}
+<div class="mb-6" x-data="blogPreviewTitle" data-input-id="title">
+    <x-form-label :for="'title'" :text="__('dixlase-blog::admin.post.title_label')" :required="true" />
+    <x-form-text
+        id="title"
+        name="title"
+        :value="old('title', $post->title)"
+        :placeholder="__('dixlase-blog::admin.post.title_placeholder')"
+        required
+    />
+    <x-form-error name="title" />
+</div>
 
 <x-form-content-editor
     class="dixlase-blog-editor"
