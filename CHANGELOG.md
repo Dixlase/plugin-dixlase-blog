@@ -5,6 +5,23 @@ All notable changes to the Dixlase Blog plugin are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this plugin follows Semantic Versioning.
 
+## [0.5.2] — 2026-12-11
+
+Version 0.5.2 is named by the maintainer; it collects #281 and #282.
+
+### Fixed
+
+- The `[blog]` shortcode's own text sets its size instead of inheriting the host page's, as the
+  cards already do: the link to the index and the list layout's date at `0.875rem`, the list
+  layout's title at `1rem` (#281, fixes #278).
+
+### Changed
+
+- The post and category screens ask core whether locale URLs are on, and the post sidebar shows
+  core's translate button, asking the registered translation UI providers whether there is one
+  for the post (#282, fixes #144). With a translation provider that implements both, the screens
+  behave as before.
+
 ## [0.5.1] — 2026-12-11
 
 Version 0.5.1 is named by the maintainer; it collects #275 and #277.
