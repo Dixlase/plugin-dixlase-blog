@@ -36,12 +36,14 @@ namespace Plugins\DixlaseBlog\App\Http\Controllers\Admin;
 
 use App\Actions\Content\PublishFileContentAction;
 use App\Actors\MemberActor;
+use App\Contracts\PluginIntegration\TranslationUiProviderInterface;
 use App\Enums\ContentEditorType;
 use App\Enums\ContentStorageType;
 use App\Helpers\AdminHelper;
 use App\Helpers\LocaleHelper;
 use App\Presenters\Admin\RevisionDiffPresenter;
 use App\Services\Content\FileContentPublisher;
+use App\Services\Plugin\PluginServiceResolver;
 use App\Traits\AdminInterfaceTrait;
 use App\Traits\AdminLoggedInTrait;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -368,23 +370,43 @@ class DixlaseBlogAdminPostsController extends Controller
      * locale. A new post starts in the admin's own language when the site
      * serves it. A saved post can change it; the languages it has a
      * translation in tell the form when the change needs confirming (#133).
-     * The translate button comes from the translation plugin itself (see
-     * the post form's right sidebar).
+     * Both answers come through core (#144): whether URLs carry a locale
+     * from the LocaleUrlRouting contract, and whether a translate button
+     * exists from the translation UI providers that core's
+     * <x-admin.translate-button> asks.
      *
-     * @return array{multilingualEnabled: bool, languageOptions: array<string, string>, langValue: string, translatedLocales: list<string>}
+     * @return array{multilingualEnabled: bool, hasTranslateButton: bool, languageOptions: array<string, string>, langValue: string, translatedLocales: list<string>}
      */
     private function languageParams(BlogPost $post): array
     {
-        $multilingual = (bool) config('dixlase_multilingual.locale_url_routing_enabled', false);
+        $multilingual = LocaleHelper::localeUrlRoutingEnabled();
 
         return [
             'multilingualEnabled' => $multilingual,
+            'hasTranslateButton' => $post->exists && $this->hasTranslateButton($post),
             'languageOptions' => LocaleHelper::supportedLocaleOptions(),
             'langValue' => (string) old('lang', $post->exists ? $post->sourceLocale() : $this->writersLocale()),
             'translatedLocales' => $multilingual && $post->exists
                 ? app(BlogPostSourceLanguage::class)->translatedLocales($post, LocaleHelper::supportedLocales())
                 : [],
         ];
+    }
+
+    /**
+     * Whether an extension offers to translate this post: the question
+     * core's <x-admin.translate-button> asks before it renders, asked here
+     * too because the sidebar shows the language section only when there
+     * is something in it.
+     */
+    private function hasTranslateButton(BlogPost $post): bool
+    {
+        foreach (app(PluginServiceResolver::class)->resolveAll(TranslationUiProviderInterface::class) as $result) {
+            if ($result->isResolved() && $result->instance->getTranslationEditUrl('dixlase-blog:post', $post->id) !== null) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

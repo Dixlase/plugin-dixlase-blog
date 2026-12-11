@@ -75,8 +75,9 @@ class DixlaseBlogAdminCategoriesController extends Controller
         return view('dixlase-blog::admin.categories.index', array_merge($this->viewParams, [
             'categories' => $categories,
             // The name's source language is chosen on create while the site
-            // serves more than one locale; see DixlaseBlogAdminPostsController.
-            'multilingualEnabled' => (bool) config('dixlase_multilingual.locale_url_routing_enabled', false),
+            // serves more than one locale, as core's LocaleUrlRouting answers
+            // (#144); see DixlaseBlogAdminPostsController.
+            'multilingualEnabled' => LocaleHelper::localeUrlRoutingEnabled(),
             'languageOptions' => LocaleHelper::supportedLocaleOptions(),
             'langValue' => (string) old('lang', LocaleHelper::getSiteDefaultLocale()),
         ]));

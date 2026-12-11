@@ -34,6 +34,7 @@ declare(strict_types=1);
 
 namespace Plugins\DixlaseBlog\Tests\Feature;
 
+use App\Contracts\I18n\LocaleUrlRouting;
 use App\Contracts\TranslationResolver;
 use App\Enums\MemberRole;
 use App\Http\Middleware\CheckInstallationReady;
@@ -187,9 +188,19 @@ class BlogPostSourceLanguageTest extends TestCase
         $this->assertSame(array_column($type['fields'], 'name'), BlogPostSourceLanguage::TRANSLATABLE_FIELDS);
     }
 
+    /**
+     * Turn locale URLs on the way an extension does: by binding core's
+     * LocaleUrlRouting contract.
+     */
     private function multilingual(): void
     {
-        config(['dixlase_multilingual.locale_url_routing_enabled' => true]);
+        $this->app->instance(LocaleUrlRouting::class, new class implements LocaleUrlRouting
+        {
+            public function isEnabled(): bool
+            {
+                return true;
+            }
+        });
     }
 
     private function createPost(string $lang, string $title = 'Title', string $content = 'Body'): BlogPost
