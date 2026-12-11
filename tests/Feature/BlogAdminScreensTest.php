@@ -220,7 +220,10 @@ class BlogAdminScreensTest extends TestCase
                 $public,
                 __('dixlase-blog::admin.post_form.meta_section'),
             ])
-            ->assertSee('data-blog-public-url', false);
+            ->assertSee('data-blog-public-url', false)
+            ->assertSee('x-data="blogCopyUrl"', false)
+            ->assertSee('data-url="'.$public.'"', false)
+            ->assertSee(__('dixlase-blog::admin.post_form.public_url_copy'));
 
         // A draft and a new post have no public page yet.
         $this->get(route('dixlase-blog::admin.blog.edit', ['post' => $draft->id]))->assertOk()

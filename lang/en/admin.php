@@ -177,6 +177,8 @@ return [
         'preview_help' => 'Opens the post as it is in this form, saved or not, in a new tab, as the site will show it.',
         'public_url_label' => 'Public URL',
         'public_url_open' => 'Open the post in a new tab',
+        'public_url_copy' => 'Copy the URL',
+        'public_url_copied' => 'Copied',
         'css_placeholder' => 'CSS for this post. It loads on this post\'s page only.',
         'js_placeholder' => 'JavaScript for this post. It runs on this post\'s page for every visitor; the preview does not run it.',
         'save_confirm_title' => 'Save post',

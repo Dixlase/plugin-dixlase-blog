@@ -177,6 +177,8 @@ return [
         'preview_help' => 'このフォームの内容を、保存していなくても、サイトでの表示のまま新しいタブで開きます。',
         'public_url_label' => '公開先',
         'public_url_open' => '記事を新しいタブで開く',
+        'public_url_copy' => 'URL をコピー',
+        'public_url_copied' => 'コピーしました',
         'css_placeholder' => 'この記事のための CSS です。この記事のページでだけ読み込みます。',
         'js_placeholder' => 'この記事のための JavaScript です。この記事のページで、すべての訪問者に対して動きます。プレビューでは動きません。',
         'save_confirm_title' => '記事を保存',

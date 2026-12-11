@@ -148,6 +148,17 @@ other content editors lay it out (#274); see _form.blade.php.
                    aria-label="{{ __('dixlase-blog::admin.post_form.public_url_open') }}">
                     <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
                 </a>
+                <button type="button"
+                        x-data="blogCopyUrl"
+                        data-url="{{ $postPublicUrl }}"
+                        @click="copy"
+                        class="shrink-0 text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
+                        title="{{ __('dixlase-blog::admin.post_form.public_url_copy') }}"
+                        aria-label="{{ __('dixlase-blog::admin.post_form.public_url_copy') }}">
+                    <i x-show="!copied" class="fas fa-copy" aria-hidden="true"></i>
+                    <i x-show="copied" x-cloak class="fas fa-check text-green-600 dark:text-green-400" aria-hidden="true"></i>
+                    <span x-show="copied" x-cloak class="sr-only" role="status">{{ __('dixlase-blog::admin.post_form.public_url_copied') }}</span>
+                </button>
             </p>
         </div>
     @endif
