@@ -167,7 +167,9 @@ other content editors lay it out (#274); see _form.blade.php.
         {{-- The whole URL, wrapped where it has to be; the buttons stay at its top. --}}
         <p class="mt-1 flex min-w-0 items-start gap-2 text-xs" x-show="hasUrl" @if ($currentUrl === '') x-cloak @endif>
             <span class="min-w-0 flex-1 break-all text-gray-600 dark:text-gray-400" x-text="url">{{ $currentUrl }}</span>
-            <a href="{{ $currentUrl }}" :href="url" target="_blank" rel="noopener"
+            {{-- Only a URL that can be opened is written as a link; the
+                 script sets it as the slug changes, while the link is hidden. --}}
+            <a @if ($isVisible && ! $slugChanged) href="{{ $currentUrl }}" @endif :href="url" target="_blank" rel="noopener"
                x-show="canOpen" @if (! ($isVisible && ! $slugChanged)) x-cloak @endif
                class="shrink-0 text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
                title="{{ __('dixlase-blog::admin.post_form.public_url_open') }}"
