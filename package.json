@@ -1,6 +1,6 @@
 {
     "name": "plugins/dixlase-blog",
-    "version": "0.5.2",
+    "version": "0.5.3-dev",
     "description": "Dixlase Blog - blog plugin for Dixlase",
     "private": true,
     "scripts": {
