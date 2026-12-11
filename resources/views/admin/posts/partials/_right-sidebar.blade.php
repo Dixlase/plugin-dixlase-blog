@@ -140,8 +140,9 @@ other content editors lay it out (#274); see _form.blade.php.
     @if ($isEditMode && $post->isCurrentlyVisible())
         <div class="mt-3" data-blog-public-url>
             <p class="text-xs font-semibold text-gray-700 dark:text-gray-300">{{ __('dixlase-blog::admin.post_form.public_url_label') }}</p>
-            <p class="mt-1 flex min-w-0 items-center gap-2 text-xs">
-                <span class="truncate text-gray-600 dark:text-gray-400" title="{{ $postPublicUrl }}">{{ $postPublicUrl }}</span>
+            {{-- The whole URL, wrapped where it has to be; the buttons stay at its top. --}}
+            <p class="mt-1 flex min-w-0 items-start gap-2 text-xs">
+                <span class="min-w-0 flex-1 break-all text-gray-600 dark:text-gray-400">{{ $postPublicUrl }}</span>
                 <a href="{{ $postPublicUrl }}" target="_blank" rel="noopener"
                    class="shrink-0 text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
                    title="{{ __('dixlase-blog::admin.post_form.public_url_open') }}"
