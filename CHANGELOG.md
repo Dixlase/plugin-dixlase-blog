@@ -5,6 +5,24 @@ All notable changes to the Dixlase Blog plugin are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this plugin follows Semantic Versioning.
 
+## [0.5.1] — 2026-12-11
+
+Version 0.5.1 is named by the maintainer; it collects #275 and #277.
+
+### Changed
+
+- The post editor follows the layout of the other content editors (#275, fixes #274). The title
+  sits in the centre column above the body; the first sidebar section is "Slug & excerpt" and
+  starts closed. A new "Listing & comments" section holds "Pin to the top" and "Comments", and
+  "Publish" holds the status, the publish date and the close date.
+
+### Added
+
+- The post's URL is shown under the preview button for every post, with a copy button (#275,
+  #277, fixes #276). It reads "Public URL" for a visible post and "URL when published" for a new
+  post, a draft or a scheduled post, and follows the slug field as it is typed. The open link is
+  offered only for a visible post whose slug is unchanged.
+
 ## [0.5.0] — 2026-12-06
 
 ### Upgrade notes
