@@ -215,7 +215,7 @@ class BlogAdminScreensTest extends TestCase
             ])
             ->assertSee('data-visible="1"', false)
             ->assertSee('data-saved-slug="'.$this->post->slug.'"', false)
-            ->assertSee('href="'.$public.'" :href="url"', false)
+            ->assertSeeInOrder(['data-blog-post-url', 'href="'.$public.'"', ':href="url"'], false)
             ->assertSee('x-data="blogCopyUrl"', false)
             ->assertSee('data-url="'.$public.'"', false)
             ->assertSee(__('dixlase-blog::admin.post_form.public_url_copy'));
