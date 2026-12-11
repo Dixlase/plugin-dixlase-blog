@@ -204,13 +204,6 @@ class BlogAdminScreensTest extends TestCase
     public function test_a_visible_post_names_its_public_url_under_the_preview_button(): void
     {
         $this->actingAs(Member::factory()->create(['role' => MemberRole::ADMIN, 'status' => 1]));
-        $draft = app(BlogPostService::class)->create([
-            'title' => 'Draft post',
-            'slug' => 'draft-post',
-            'content' => 'Body',
-            'editor_type' => 'markdown',
-            'status' => 'draft',
-        ], null);
 
         $public = route('dixlase-blog::front.show', ['slug' => $this->post->slug]);
         $this->get(route('dixlase-blog::admin.blog.edit', ['post' => $this->post->id]))->assertOk()
@@ -220,16 +213,49 @@ class BlogAdminScreensTest extends TestCase
                 $public,
                 __('dixlase-blog::admin.post_form.meta_section'),
             ])
-            ->assertSee('data-blog-public-url', false)
+            ->assertSee('data-visible="1"', false)
+            ->assertSee('data-saved-slug="'.$this->post->slug.'"', false)
+            ->assertSeeInOrder(['data-blog-post-url', 'href="'.$public.'"', ':href="url"'], false)
             ->assertSee('x-data="blogCopyUrl"', false)
             ->assertSee('data-url="'.$public.'"', false)
             ->assertSee(__('dixlase-blog::admin.post_form.public_url_copy'));
+    }
 
-        // A draft and a new post have no public page yet.
+    public function test_a_draft_names_the_url_it_will_be_published_at(): void
+    {
+        $this->actingAs(Member::factory()->create(['role' => MemberRole::ADMIN, 'status' => 1]));
+        $draft = app(BlogPostService::class)->create([
+            'title' => 'Draft post',
+            'slug' => 'draft-post',
+            'content' => 'Body',
+            'editor_type' => 'markdown',
+            'status' => 'draft',
+        ], null);
+
+        $address = route('dixlase-blog::front.show', ['slug' => 'draft-post']);
         $this->get(route('dixlase-blog::admin.blog.edit', ['post' => $draft->id]))->assertOk()
-            ->assertDontSee('data-blog-public-url', false);
+            ->assertSeeInOrder([
+                __('dixlase-blog::admin.post_form.planned_url_label'),
+                $address,
+            ])
+            ->assertDontSee(__('dixlase-blog::admin.post_form.public_url_label'))
+            ->assertSee('data-visible="0"', false)
+            ->assertSee('data-url="'.$address.'"', false);
+    }
+
+    public function test_a_new_post_follows_the_slug_field_from_a_url_template(): void
+    {
+        $this->actingAs(Member::factory()->create(['role' => MemberRole::ADMIN, 'status' => 1]));
+
+        // The template is the post route, which the script fills with the slug.
+        $template = route('dixlase-blog::front.show', ['slug' => 'dixlase-blog-slug-placeholder']);
         $this->get(route('dixlase-blog::admin.blog.create'))->assertOk()
-            ->assertDontSee('data-blog-public-url', false);
+            ->assertSee('x-data="blogPostUrl"', false)
+            ->assertSee('data-input-id="slug"', false)
+            ->assertSee('data-template="'.$template.'"', false)
+            ->assertSee('data-slug=""', false)
+            ->assertSee(__('dixlase-blog::admin.post_form.planned_url_label'))
+            ->assertSee(__('dixlase-blog::admin.post_form.url_from_title'));
     }
 
     public function test_the_title_sits_in_the_centre_column_above_the_body(): void

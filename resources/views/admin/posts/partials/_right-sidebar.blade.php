@@ -135,34 +135,68 @@ other content editors lay it out (#274); see _form.blade.php.
         :help="__('dixlase-blog::admin.post_form.preview_help')"
     />
 
-    {{-- Where a visible post can be read. A draft or a scheduled post has
-         no public page yet, and post info names its address instead. --}}
-    @if ($isEditMode && $post->isCurrentlyVisible())
-        <div class="mt-3" data-blog-public-url>
-            <p class="text-xs font-semibold text-gray-700 dark:text-gray-300">{{ __('dixlase-blog::admin.post_form.public_url_label') }}</p>
-            {{-- The whole URL, wrapped where it has to be; the buttons stay at its top. --}}
-            <p class="mt-1 flex min-w-0 items-start gap-2 text-xs">
-                <span class="min-w-0 flex-1 break-all text-gray-600 dark:text-gray-400">{{ $postPublicUrl }}</span>
-                <a href="{{ $postPublicUrl }}" target="_blank" rel="noopener"
-                   class="shrink-0 text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
-                   title="{{ __('dixlase-blog::admin.post_form.public_url_open') }}"
-                   aria-label="{{ __('dixlase-blog::admin.post_form.public_url_open') }}">
-                    <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
-                </a>
-                <button type="button"
-                        x-data="blogCopyUrl"
-                        data-url="{{ $postPublicUrl }}"
-                        @click="copy"
-                        class="shrink-0 text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
-                        title="{{ __('dixlase-blog::admin.post_form.public_url_copy') }}"
-                        aria-label="{{ __('dixlase-blog::admin.post_form.public_url_copy') }}">
-                    <i x-show="!copied" class="fas fa-copy" aria-hidden="true"></i>
-                    <i x-show="copied" x-cloak class="fas fa-check text-green-600 dark:text-green-400" aria-hidden="true"></i>
-                    <span x-show="copied" x-cloak class="sr-only" role="status">{{ __('dixlase-blog::admin.post_form.public_url_copied') }}</span>
-                </button>
-            </p>
-        </div>
-    @endif
+    {{-- The post's URL, for every post: where a visible post is read, or
+         where any other will be once published (#276). blogPostUrl follows
+         the slug field as it is typed. The open link is for a visible post
+         whose slug is unchanged; any other URL answers 404 until saved and
+         published, and the preview button shows the post meanwhile. An
+         empty slug is made from the title when saving, which the screen
+         cannot predict (a Japanese title gives a random one). --}}
+    @php
+        $urlSlugPlaceholder = 'dixlase-blog-slug-placeholder';
+        $urlTemplate = route('dixlase-blog::front.show', ['slug' => $urlSlugPlaceholder]);
+        $savedSlug = $isEditMode ? (string) $post->getOriginal('slug') : '';
+        $isVisible = $isEditMode && $post->isCurrentlyVisible();
+        $currentSlug = trim((string) old('slug', $post->slug));
+        $currentUrl = $currentSlug === '' ? '' : str_replace($urlSlugPlaceholder, $currentSlug, $urlTemplate);
+        $slugChanged = $isEditMode && $currentSlug !== $savedSlug;
+    @endphp
+    <div class="mt-3"
+         data-blog-post-url
+         x-data="blogPostUrl"
+         data-input-id="slug"
+         data-template="{{ $urlTemplate }}"
+         data-placeholder="{{ $urlSlugPlaceholder }}"
+         data-saved-slug="{{ $savedSlug }}"
+         data-visible="{{ $isVisible ? '1' : '0' }}"
+         data-slug="{{ $currentSlug }}">
+        <p class="text-xs font-semibold text-gray-700 dark:text-gray-300">
+            {{ __($isVisible ? 'dixlase-blog::admin.post_form.public_url_label' : 'dixlase-blog::admin.post_form.planned_url_label') }}
+        </p>
+
+        {{-- The whole URL, wrapped where it has to be; the buttons stay at its top. --}}
+        <p class="mt-1 flex min-w-0 items-start gap-2 text-xs" x-show="hasUrl" @if ($currentUrl === '') x-cloak @endif>
+            <span class="min-w-0 flex-1 break-all text-gray-600 dark:text-gray-400" x-text="url">{{ $currentUrl }}</span>
+            {{-- Only a URL that can be opened is written as a link; the
+                 script sets it as the slug changes, while the link is hidden. --}}
+            <a @if ($isVisible && ! $slugChanged) href="{{ $currentUrl }}" @endif :href="url" target="_blank" rel="noopener"
+               x-show="canOpen" @if (! ($isVisible && ! $slugChanged)) x-cloak @endif
+               class="shrink-0 text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
+               title="{{ __('dixlase-blog::admin.post_form.public_url_open') }}"
+               aria-label="{{ __('dixlase-blog::admin.post_form.public_url_open') }}">
+                <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+            </a>
+            <button type="button"
+                    x-data="blogCopyUrl"
+                    data-url="{{ $currentUrl }}"
+                    :data-url="url"
+                    @click="copy"
+                    class="shrink-0 text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
+                    title="{{ __('dixlase-blog::admin.post_form.public_url_copy') }}"
+                    aria-label="{{ __('dixlase-blog::admin.post_form.public_url_copy') }}">
+                <i x-show="!copied" class="fas fa-copy" aria-hidden="true"></i>
+                <i x-show="copied" x-cloak class="fas fa-check text-green-600 dark:text-green-400" aria-hidden="true"></i>
+                <span x-show="copied" x-cloak class="sr-only" role="status">{{ __('dixlase-blog::admin.post_form.public_url_copied') }}</span>
+            </button>
+        </p>
+
+        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400" x-show="!hasUrl" @if ($currentUrl !== '') x-cloak @endif>
+            {{ __('dixlase-blog::admin.post_form.url_from_title') }}
+        </p>
+        <p class="mt-1 text-xs text-amber-700 dark:text-amber-300" x-show="changesOnSave" @if (! ($isVisible && $slugChanged)) x-cloak @endif>
+            {{ __('dixlase-blog::admin.post_form.url_changes_on_save') }}
+        </p>
+    </div>
 
     {{-- ===== 1. Slug / Excerpt ===== --}}
     <x-content-editor.sidebar-section

@@ -24,6 +24,7 @@ import blogCommentBulk from './blog-comment-bulk.js';
 import blogListingLayout from './blog-listing-layout.js';
 import blogSourceLanguage from './blog-source-language.js';
 import blogCopyUrl from './blog-copy-url.js';
+import blogPostUrl from './blog-post-url.js';
 
 document.addEventListener('alpine:init', () => {
     if (window.Alpine) {
@@ -36,6 +37,7 @@ document.addEventListener('alpine:init', () => {
         window.Alpine.data('blogListingLayout', blogListingLayout);
         window.Alpine.data('blogSourceLanguage', blogSourceLanguage);
         window.Alpine.data('blogCopyUrl', blogCopyUrl);
+        window.Alpine.data('blogPostUrl', blogPostUrl);
     }
 });
 
