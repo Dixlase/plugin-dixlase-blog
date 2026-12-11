@@ -94,6 +94,9 @@ $bp-2xl: 96rem;
 
 // The [blog] shortcode inside other content (the front page): no page
 // frame -- the surrounding section sets the width and the spacing.
+// The shortcode sits in a page the plugin does not control, so its own
+// text (the list layout and the link to the index) sets its size rather
+// than inheriting the host's, as the cards already do (#278).
 .dixlase-blog.dixlase-blog-embed {
     max-width: none;
     margin: 0;
@@ -118,11 +121,13 @@ $bp-2xl: 96rem;
 .dixlase-blog-embed__date {
     flex: none;
     color: var(--dlsb-muted);
+    font-size: 0.875rem;
     font-variant-numeric: tabular-nums;
 }
 
 .dixlase-blog-embed__title {
     min-width: 0;
+    font-size: 1rem;
     text-decoration: none;
 
     &:hover,
@@ -134,6 +139,7 @@ $bp-2xl: 96rem;
 
 .dixlase-blog-embed__more {
     margin: 1.5rem 0 0;
+    font-size: 0.875rem;
     text-align: right;
 
     a {
