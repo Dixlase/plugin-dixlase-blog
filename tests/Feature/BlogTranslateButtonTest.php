@@ -38,23 +38,25 @@ namespace Plugins\DixlaseBlog\Tests\Feature;
 use App\Enums\ContentEditorType;
 use App\Enums\ContentStatus;
 use App\Enums\MemberRole;
+use App\Contracts\PluginIntegration\TranslationUiProviderInterface;
 use App\Http\Middleware\CheckInstallationReady;
 use App\Models\Member;
+use App\Services\Plugin\PluginServiceResolver;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
 use Plugins\DixlaseBlog\App\Models\BlogPost;
 use Tests\TestCase;
 
 /**
- * The post edit screen embeds the translation plugin's translate button
- * when that plugin is present, and still renders when it is not.
+ * The post edit screen shows core's translate button when an extension
+ * offers to translate posts through core's translation UI seam, and still
+ * renders when none does (#144).
  */
 class BlogTranslateButtonTest extends TestCase
 {
     use RefreshDatabase;
 
-    private ?string $stubDir = null;
+    private const TRANSLATE_URL = 'https://example.test/translations/dixlase-blog:post';
 
     protected function setUp(): void
     {
@@ -88,39 +90,42 @@ class BlogTranslateButtonTest extends TestCase
         $this->actingAs(Member::factory()->create(['role' => MemberRole::ADMIN, 'status' => 1]));
     }
 
-    protected function tearDown(): void
+    public function test_the_edit_screen_shows_the_translate_button(): void
     {
-        if ($this->stubDir !== null) {
-            File::deleteDirectory($this->stubDir);
-        }
-
-        parent::tearDown();
-    }
-
-    public function test_the_edit_screen_embeds_the_multilingual_button(): void
-    {
-        $this->fakeMultilingualButton();
+        $this->registerTranslationProvider();
         $post = $this->makePost('ja');
 
         $this->get(route('dixlase-blog::admin.blog.edit', ['post' => $post->id]))
             ->assertOk()
-            ->assertSee('translate-button-stub type=dixlase-blog:post id='.$post->id.' source=ja', false);
+            ->assertSee('href="'.self::TRANSLATE_URL.'/'.$post->id.'"', false)
+            ->assertSee(__('dixlase-blog::admin.post_form.language_section'));
     }
 
-    public function test_the_edit_screen_renders_without_multilingual(): void
+    public function test_the_edit_screen_renders_without_a_translation_provider(): void
     {
-        $this->assertFalse(view()->exists('dixlase-multilingual::components.translate-button'));
         $post = $this->makePost('en');
 
         $this->get(route('dixlase-blog::admin.blog.edit', ['post' => $post->id]))
             ->assertOk()
-            ->assertDontSee('translate-button-stub', false);
+            ->assertDontSee(self::TRANSLATE_URL, false)
+            ->assertDontSee('dixlase-blog.post.language', false);
+    }
+
+    public function test_a_provider_that_does_not_translate_posts_shows_no_button(): void
+    {
+        $this->registerTranslationProvider(type: 'another-plugin:item');
+        $post = $this->makePost('en');
+
+        $this->get(route('dixlase-blog::admin.blog.edit', ['post' => $post->id]))
+            ->assertOk()
+            ->assertDontSee(self::TRANSLATE_URL, false)
+            ->assertDontSee('dixlase-blog.post.language', false);
     }
 
     public function test_the_language_section_names_the_language_in_the_admin_language(): void
     {
         // The language has its own section, shown with the translate button.
-        $this->fakeMultilingualButton();
+        $this->registerTranslationProvider();
         $member = auth()->user();
         $member->forceFill(['locale' => 'ja'])->save();
         $post = $this->makePost('ja');
@@ -132,21 +137,31 @@ class BlogTranslateButtonTest extends TestCase
     }
 
     /**
-     * Stand in for the translation plugin's anonymous component, under a
-     * throwaway directory rather than the real plugin.
+     * Offer to translate one content type, registered the way an
+     * extension's ServiceProvider registers a capability with core.
      */
-    private function fakeMultilingualButton(): void
+    private function registerTranslationProvider(string $type = 'dixlase-blog:post'): void
     {
-        $this->stubDir = storage_path('framework/testing/blog-translate-button-'.uniqid());
-        File::ensureDirectoryExists($this->stubDir.'/components');
-        File::put(
-            $this->stubDir.'/components/translate-button.blade.php',
-            "@props(['type', 'id' => null, 'sourceLocale' => null])\n<span>translate-button-stub type={{ \$type }} id={{ \$id }} source={{ \$sourceLocale }}</span>\n",
-        );
+        $this->app->instance('test.translation-ui', new class($type, self::TRANSLATE_URL) implements TranslationUiProviderInterface
+        {
+            public function __construct(private string $type, private string $url) {}
 
-        // <x-dixlase-multilingual::translate-button> resolves to the view
-        // dixlase-multilingual::components.translate-button.
-        $this->app['view']->addNamespace('dixlase-multilingual', $this->stubDir);
+            public function getPluginSlug(): string
+            {
+                return 'demo-translations';
+            }
+
+            public function isCapabilityAvailable(): bool
+            {
+                return true;
+            }
+
+            public function getTranslationEditUrl(string $type, int|string $id): ?string
+            {
+                return $type === $this->type ? $this->url.'/'.$id : null;
+            }
+        });
+        $this->app->tag(['test.translation-ui'], PluginServiceResolver::CAPABILITY_TAG);
     }
 
     private function makePost(string $lang): BlogPost

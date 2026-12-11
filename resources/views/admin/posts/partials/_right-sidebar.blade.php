@@ -75,11 +75,9 @@ other content editors lay it out (#274); see _form.blade.php.
     $langCode = $post->exists ? $post->sourceLocale() : ($langValue ?? config('app.locale'));
     $langName = \App\Helpers\LocaleHelper::getLocaleName($langCode, false);
 
-    // The translation plugin's button; it renders nothing for an unsaved
-    // post. <x-dynamic-component> keeps this view compiling without the
-    // plugin, and the view check keeps it rendering: a missing component
-    // throws instead of rendering empty.
-    $hasTranslateButton = $isEditMode && view()->exists('dixlase-multilingual::components.translate-button');
+    // Whether an extension offers to translate this post comes from the
+    // controller, through core's translation UI seam (#144).
+    $hasTranslateButton = $isEditMode && ! empty($hasTranslateButton);
     $showLanguageSection = ! empty($multilingualEnabled) || $hasTranslateButton;
     $showPostInfo = $isEditMode || ! empty($showStorageChoice);
 
@@ -392,11 +390,10 @@ other content editors lay it out (#274); see _form.blade.php.
 
             @if ($hasTranslateButton)
                 <div class="mt-4">
-                    <x-dynamic-component
-                        component="dixlase-multilingual::translate-button"
+                    <x-admin.translate-button
                         type="dixlase-blog:post"
                         :id="$post->id"
-                        :sourceLocale="$post->sourceLocale()"
+                        :source-locale="$post->sourceLocale()"
                     />
                 </div>
             @endif
