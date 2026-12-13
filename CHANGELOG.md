@@ -5,6 +5,19 @@ All notable changes to the Dixlase Blog plugin are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this plugin follows Semantic Versioning.
 
+## [0.5.3] — 2026-12-13
+
+Version 0.5.3 is named by the maintainer; it collects every change since 0.5.2 (#286). It requires
+core 0.3.2 or later.
+
+### Changed
+
+- The post editor uses core's shared editor parts instead of its own copies: the public-URL block,
+  the preview's title and frame listener, the publish-settings section with its date handling,
+  the SEO helper, and the source-language field. With an SEO plugin from 0.2.12 the SEO fields are
+  its editor section; an older one falls back to its meta fields. Nothing a member sees or
+  submits should change (#286, fixes #285).
+
 ## [0.5.2] — 2026-12-11
 
 Version 0.5.2 is named by the maintainer; it collects #281 and #282.
