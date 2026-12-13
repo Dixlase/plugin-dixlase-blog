@@ -248,13 +248,13 @@ class BlogPostDisplayTimezoneTest extends TestCase
             __DIR__.'/../../resources/views/admin/posts/partials/_right-sidebar.blade.php'
         );
 
-        foreach (['published_at', 'closed_at'] as $field) {
-            $this->assertStringContainsString(
-                "DisplayTimezoneDatetime::forInput(old('{$field}'",
-                $sidebar,
-                "{$field} must render old() through the display-timezone conversion"
-            );
-        }
+        // Both fields are core's publish-settings section (#285), whose
+        // datetime field turns every value it is given, old() included,
+        // into the display timezone's wall clock.
+        $this->assertStringContainsString('<x-content-editor.publish-settings', $sidebar);
+        $this->assertStringContainsString(":publishedAt=\"old('published_at'", $sidebar);
+        $this->assertStringContainsString('endName="closed_at"', $sidebar);
+        $this->assertStringContainsString(":endAt=\"old('closed_at'", $sidebar);
 
         // The shape this replaced: a raw wall-clock format off the model,
         // which is UTC and ignores the display timezone.

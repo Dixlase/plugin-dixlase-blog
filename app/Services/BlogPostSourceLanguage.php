@@ -34,8 +34,7 @@ declare(strict_types=1);
 
 namespace Plugins\DixlaseBlog\App\Services;
 
-use App\Contracts\TranslationResolver;
-use Illuminate\Support\Facades\App;
+use App\Services\I18n\SourceLanguageChange;
 use Plugins\DixlaseBlog\App\Models\BlogPost;
 
 /**
@@ -46,8 +45,9 @@ use Plugins\DixlaseBlog\App\Models\BlogPost;
  * whose text is already in the language being chosen. A translation filed
  * under that language is then in the old one, so it moves there.
  *
- * Translations are reached through core's TranslationResolver contract,
- * so nothing here depends on which extension stores them.
+ * The work is core's SourceLanguageChange (#285), which reaches the
+ * translations through the TranslationResolver contract; this names the
+ * post's translatable fields once.
  */
 final class BlogPostSourceLanguage
 {
@@ -69,58 +69,28 @@ final class BlogPostSourceLanguage
      */
     public function hasTranslation(BlogPost $post, string $locale): bool
     {
-        $resolver = $this->resolver();
-        if ($resolver === null || ! $post->exists) {
-            return false;
-        }
-
-        foreach (self::TRANSLATABLE_FIELDS as $field) {
-            if ($resolver->exists($post, $field, $locale)) {
-                return true;
-            }
-        }
-
-        return false;
+        return $post->exists && $this->change()->hasTranslation($post, self::TRANSLATABLE_FIELDS, $locale);
     }
 
     /**
-     * The locales, out of the given ones, in which the post has a translation.
-     *
      * @param  list<string>  $locales
      * @return list<string>
      */
     public function translatedLocales(BlogPost $post, array $locales): array
     {
-        return array_values(array_filter($locales, fn (string $locale): bool => $this->hasTranslation($post, $locale)));
+        return $post->exists ? $this->change()->translatedLocales($post, self::TRANSLATABLE_FIELDS, $locales) : [];
     }
 
     /**
-     * Move the translation filed under the new source language to the old
-     * one. Without a translation in the new language nothing moves, and the
-     * old language is left with no text of its own.
+     * Move the translations filed under the new language to the old one.
      */
     public function move(BlogPost $post, string $from, string $to): void
     {
-        $resolver = $this->resolver();
-        if ($resolver === null || $from === $to) {
-            return;
-        }
-
-        foreach (self::TRANSLATABLE_FIELDS as $field) {
-            if (! $resolver->exists($post, $field, $to)) {
-                continue;
-            }
-
-            // all() includes a translation that is not published yet,
-            // which resolve() hides.
-            $value = $resolver->all($post, $field)[$to] ?? null;
-            $resolver->store($post, $field, $value, $from);
-            $resolver->delete($post, $field, $to);
-        }
+        $this->change()->move($post, self::TRANSLATABLE_FIELDS, $from, $to);
     }
 
-    private function resolver(): ?TranslationResolver
+    private function change(): SourceLanguageChange
     {
-        return App::bound(TranslationResolver::class) ? App::make(TranslationResolver::class) : null;
+        return app(SourceLanguageChange::class);
     }
 }

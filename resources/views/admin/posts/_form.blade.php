@@ -14,9 +14,9 @@ Layout (centre column): core's shared content editor
 (<x-form-content-editor>) with its split-pane live preview. The preview
 frame is the blog's own (previewFrame), and every edit is rendered by the
 blog's preview endpoint (previewRender="server"), so the preview applies
-the same rules as the post page (BlogContentRenderer). The title and the
-featured image travel to the frame from the sidebar (blogPreviewTitle,
-blogFeaturedPreview).
+the same rules as the post page (BlogContentRenderer). The editor sends the
+title to the frame as it is typed (titleField), and the sidebar sends
+the featured image (blogFeaturedPreview).
 
 In edit mode the editor-type selector is hidden (showEditorSelector =
 false). Once a post has been saved with an editor type, switching types
@@ -71,8 +71,8 @@ which may hold changes made outside the admin; saving publishes them.
 @endpush
 
 {{-- Title, above the body as the other content editors place it (#274).
-     blogPreviewTitle sends it to the live preview. --}}
-<div class="mb-6" x-data="blogPreviewTitle" data-input-id="title">
+     The content editor sends it to the live preview (titleField). --}}
+<div class="mb-6">
     <x-form-label :for="'title'" :text="__('dixlase-blog::admin.post.title_label')" :required="true" />
     <x-form-text
         id="title"
@@ -97,6 +97,7 @@ which may hold changes made outside the admin; saving publishes them.
     :editorIcons="$editorIcons"
     :editorTranslations="$editorTranslations"
     :preview="true"
+    titleField="title"
     :previewFrameUrl="$previewFrameUrl"
     :previewUrl="route('dixlase-blog::admin.blog.preview')"
     previewRender="server"

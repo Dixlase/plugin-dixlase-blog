@@ -18,26 +18,18 @@
 import blogCategoryReorder from './blog-category-reorder.js';
 import blogPostForm from './blog-post-form.js';
 import blogFeaturedPreview from './blog-featured-preview.js';
-import blogPreviewTitle from './blog-preview-title.js';
 import blogSidebarWidgets from './blog-sidebar-widgets.js';
 import blogCommentBulk from './blog-comment-bulk.js';
 import blogListingLayout from './blog-listing-layout.js';
-import blogSourceLanguage from './blog-source-language.js';
-import blogCopyUrl from './blog-copy-url.js';
-import blogPostUrl from './blog-post-url.js';
 
 document.addEventListener('alpine:init', () => {
     if (window.Alpine) {
         window.Alpine.data('blogCategoryReorder', blogCategoryReorder);
         window.Alpine.data('blogPostForm', blogPostForm);
         window.Alpine.data('blogFeaturedPreview', blogFeaturedPreview);
-        window.Alpine.data('blogPreviewTitle', blogPreviewTitle);
         window.Alpine.data('blogSidebarWidgets', blogSidebarWidgets);
         window.Alpine.data('blogCommentBulk', blogCommentBulk);
         window.Alpine.data('blogListingLayout', blogListingLayout);
-        window.Alpine.data('blogSourceLanguage', blogSourceLanguage);
-        window.Alpine.data('blogCopyUrl', blogCopyUrl);
-        window.Alpine.data('blogPostUrl', blogPostUrl);
     }
 });
 

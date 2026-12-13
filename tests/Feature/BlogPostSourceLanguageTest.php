@@ -129,7 +129,7 @@ class BlogPostSourceLanguageTest extends TestCase
 
         $this->get(route('dixlase-blog::admin.blog.edit', ['post' => $post->id]))->assertOk()
             ->assertSee('name="lang"', false)
-            ->assertSee('x-data="blogSourceLanguage"', false)
+            ->assertSee('x-data="contentSourceLanguage"', false)
             ->assertSee('data-current="en"', false)
             ->assertSee('data-translated="ja"', false)
             ->assertSee('name="confirm_lang_change"', false);

@@ -35,6 +35,9 @@ declare(strict_types=1);
 namespace Plugins\DixlaseBlog\App\Http\Requests\Admin;
 
 use App\Enums\ContentEditorType;
+use App\Http\Requests\Concerns\ValidatesPublishWindow;
+use App\Http\Requests\Concerns\ValidatesSeoMeta;
+use App\Http\Requests\Concerns\ValidatesSourceLanguageChange;
 use App\Helpers\LocaleHelper;
 use App\Rules\UniqueContentSlug;
 use Illuminate\Foundation\Http\FormRequest;
@@ -45,7 +48,6 @@ use Plugins\DixlaseBlog\App\Models\BlogPost;
 use Plugins\DixlaseBlog\App\Http\Requests\Admin\Concerns\ChoosesStorageType;
 use Plugins\DixlaseBlog\App\Http\Requests\Admin\Concerns\LimitsCustomAssets;
 use Plugins\DixlaseBlog\App\Http\Requests\Admin\Concerns\NullsBlankInput;
-use Plugins\DixlaseBlog\App\Http\Requests\Admin\Concerns\ReadsDatetimeInDisplayTimezone;
 use Plugins\DixlaseBlog\App\Services\BlogPostSourceLanguage;
 use Plugins\DixlaseBlog\App\Services\BlogPublishPolicy;
 use Plugins\DixlaseBlog\App\Services\BlogScriptAuthoringPolicy;
@@ -56,7 +58,9 @@ class BlogPostUpdateRequest extends FormRequest
     use ChoosesStorageType;
     use LimitsCustomAssets;
     use NullsBlankInput;
-    use ReadsDatetimeInDisplayTimezone;
+    use ValidatesPublishWindow;
+    use ValidatesSeoMeta;
+    use ValidatesSourceLanguageChange;
 
     /**
      * An HTML (or legacy Blade) body is script-capable: only members who may
@@ -123,9 +127,6 @@ class BlogPostUpdateRequest extends FormRequest
             'status' => ['required', 'string', Rule::in(BlogPublishPolicy::allowedStatusSlugs(Auth::guard('member')->user()))],
             'is_pinned' => ['sometimes', 'boolean'],
             'comment_status' => ['sometimes', 'string', Rule::in(BlogPost::COMMENT_STATUSES)],
-            // A scheduled post appears at published_at, so it needs one.
-            'published_at' => ['nullable', 'required_if:status,scheduled', 'date'],
-            'closed_at' => ['nullable', 'date', 'after:published_at'],
             // The source language; see withValidator() for the change.
             'lang' => ['sometimes', 'nullable', 'string', Rule::in(LocaleHelper::supportedLocales())],
             'confirm_lang_change' => ['sometimes', 'boolean'],
@@ -133,11 +134,13 @@ class BlogPostUpdateRequest extends FormRequest
             'categories.*' => ['nullable', 'integer', 'exists:plg_dixlase_blog_categories,id'],
             'tags' => ['nullable', 'array', 'max:50'],
             'tags.*' => ['nullable', 'string', 'max:100'],
-            // Stored by DixlaseSEO; only submitted when its integration is on.
-            'seo_meta' => ['sometimes', 'array'],
-            'seo_meta.description' => ['nullable', 'string', 'max:300'],
-            'seo_meta.ogp_media_id' => ['nullable', 'integer', 'exists:media,id'],
-        ];
+        ]
+            // A scheduled post appears at published_at, so it needs one, and
+            // closed_at comes after it.
+            + $this->publishWindowRules('published_at', 'closed_at')
+            // Stored by the SEO extension; only submitted when its
+            // integration is on.
+            + $this->seoMetaRules();
     }
 
     /**
@@ -147,20 +150,17 @@ class BlogPostUpdateRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
-        $this->nullBlankInput(['published_at', 'closed_at'], ['featured_media_id']);
+        $this->nullBlankInput([], ['featured_media_id']);
 
         // The two datetime-local fields mean the display timezone, not UTC.
-        $this->readDatetimeInDisplayTimezone(['published_at', 'closed_at']);
+        // An unparseable value is left as sent, for the date rule to report.
+        $this->readPublishWindowDates(['published_at', 'closed_at']);
 
         $post = $this->postBeingUpdated();
         $this->limitCustomAssets($post?->editor_type, $post);
         $this->chooseStorageType($post);
 
-        $seoMeta = $this->input('seo_meta');
-        if (is_array($seoMeta) && in_array($seoMeta['ogp_media_id'] ?? null, ['', '0', 0], true)) {
-            $seoMeta['ogp_media_id'] = null;
-            $this->merge(['seo_meta' => $seoMeta]);
-        }
+        $this->normaliseSeoMetaInput();
     }
 
     /**
@@ -170,23 +170,14 @@ class BlogPostUpdateRequest extends FormRequest
      */
     public function withValidator(Validator $validator): void
     {
-        $validator->after(function (Validator $validator): void {
-            $post = $this->postBeingUpdated();
-            $lang = $this->input('lang');
-            if ($post === null || ! is_string($lang) || $lang === '' || $validator->errors()->has('lang')) {
-                return;
-            }
+        $post = $this->postBeingUpdated();
 
-            if ($lang === $post->sourceLocale()
-                || $this->boolean('confirm_lang_change')
-                || app(BlogPostSourceLanguage::class)->hasTranslation($post, $lang)) {
-                return;
-            }
-
-            $validator->errors()->add('lang', __('dixlase-blog::admin.post.lang_change_unconfirmed', [
-                'old' => LocaleHelper::getLocaleName($post->sourceLocale(), false),
-            ]));
-        });
+        $this->checkSourceLanguageChange(
+            $validator,
+            $post,
+            $post?->sourceLocale() ?? '',
+            BlogPostSourceLanguage::TRANSLATABLE_FIELDS,
+        );
     }
 
     /**

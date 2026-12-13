@@ -209,16 +209,14 @@ class BlogAdminScreensTest extends TestCase
         $this->get(route('dixlase-blog::admin.blog.edit', ['post' => $this->post->id]))->assertOk()
             ->assertSeeInOrder([
                 __('dixlase-blog::admin.post_form.preview_button'),
-                __('dixlase-blog::admin.post_form.public_url_label'),
+                __('components/content-editor.public_url_label'),
                 $public,
                 __('dixlase-blog::admin.post_form.meta_section'),
             ])
             ->assertSee('data-visible="1"', false)
             ->assertSee('data-saved-slug="'.$this->post->slug.'"', false)
-            ->assertSeeInOrder(['data-blog-post-url', 'href="'.$public.'"', ':href="url"'], false)
-            ->assertSee('x-data="blogCopyUrl"', false)
-            ->assertSee('data-url="'.$public.'"', false)
-            ->assertSee(__('dixlase-blog::admin.post_form.public_url_copy'));
+            ->assertSeeInOrder(['x-data="contentPublicUrl"', 'href="'.$public.'"', ':href="url"'], false)
+            ->assertSee(__('components/content-editor.public_url_copy'));
     }
 
     public function test_a_draft_names_the_url_it_will_be_published_at(): void
@@ -235,12 +233,13 @@ class BlogAdminScreensTest extends TestCase
         $address = route('dixlase-blog::front.show', ['slug' => 'draft-post']);
         $this->get(route('dixlase-blog::admin.blog.edit', ['post' => $draft->id]))->assertOk()
             ->assertSeeInOrder([
-                __('dixlase-blog::admin.post_form.planned_url_label'),
+                __('components/content-editor.planned_url_label'),
                 $address,
             ])
-            ->assertDontSee(__('dixlase-blog::admin.post_form.public_url_label'))
+            ->assertDontSee(__('components/content-editor.public_url_label'))
             ->assertSee('data-visible="0"', false)
-            ->assertSee('data-url="'.$address.'"', false);
+            // Not visible yet, so the URL is shown but not written as a link.
+            ->assertDontSee('href="'.$address.'"', false);
     }
 
     public function test_a_new_post_follows_the_slug_field_from_a_url_template(): void
@@ -250,12 +249,13 @@ class BlogAdminScreensTest extends TestCase
         // The template is the post route, which the script fills with the slug.
         $template = route('dixlase-blog::front.show', ['slug' => 'dixlase-blog-slug-placeholder']);
         $this->get(route('dixlase-blog::admin.blog.create'))->assertOk()
-            ->assertSee('x-data="blogPostUrl"', false)
-            ->assertSee('data-input-id="slug"', false)
+            ->assertSee('x-data="contentPublicUrl"', false)
+            ->assertSee('data-slug-input="slug"', false)
             ->assertSee('data-template="'.$template.'"', false)
+            ->assertSee('data-placeholder="dixlase-blog-slug-placeholder"', false)
             ->assertSee('data-slug=""', false)
-            ->assertSee(__('dixlase-blog::admin.post_form.planned_url_label'))
-            ->assertSee(__('dixlase-blog::admin.post_form.url_from_title'));
+            ->assertSee(__('components/content-editor.planned_url_label'))
+            ->assertSee(__('components/content-editor.public_url_from_title'));
     }
 
     public function test_the_title_sits_in_the_centre_column_above_the_body(): void
@@ -288,8 +288,8 @@ class BlogAdminScreensTest extends TestCase
             __('dixlase-blog::admin.post.pinned_label'),
             __('dixlase-blog::admin.post.comment_status_label'),
             __('dixlase-blog::admin.post_form.publish_section'),
-            __('dixlase-blog::admin.post.status_label'),
-            __('dixlase-blog::admin.post.published_at_label'),
+            __('components/content-editor.publish_status'),
+            __('components/content-editor.publish_published_at'),
             __('dixlase-blog::admin.post.closed_at_label'),
         ]);
 
@@ -455,6 +455,20 @@ class BlogAdminScreensTest extends TestCase
         $this->assertMatchesRegularExpression('/<article class="dixlase-blog-preview[^"]*\bpt-28\b/', $html);
     }
 
+    public function test_the_live_preview_takes_updates_through_the_core_listener(): void
+    {
+        $this->actingAs(Member::factory()->create(['role' => MemberRole::ADMIN, 'status' => 1]));
+
+        $html = $this->get(route('dixlase-blog::admin.blog.previewFrame'))->assertOk()->getContent();
+
+        // Core's listener fills the marked nodes and reports the frame ready;
+        // the blog's own script handles only the featured image.
+        $this->assertMatchesRegularExpression('/<h1 id="preview-title"[^>]*\bdata-preview-title\b/', $html);
+        $this->assertMatchesRegularExpression('/<div id="preview-content"[^>]*\bdata-preview-content\b/', $html);
+        $this->assertStringContainsString('window.__dixlasePreviewListener', $html);
+        $this->assertSame(1, substr_count($html, 'dixlase-preview-ready'));
+    }
+
     public function test_every_admin_screen_opens_for_an_admin(): void
     {
         $this->assertScreensOpenFor(MemberRole::ADMIN);
@@ -485,7 +499,8 @@ class BlogAdminScreensTest extends TestCase
         // renderer; the side-by-side Markdown view stays off.
         $response->assertSee('&quot;preview&quot;:true', false);
         $response->assertSee('&quot;previewRender&quot;:&quot;server&quot;', false);
-        $response->assertSee('x-data="blogPreviewTitle"', false);
+        // The editor sends the title to the frame as it is typed.
+        $response->assertSee('&quot;titleField&quot;:&quot;title&quot;', false);
         // Title and status carry the required badge.
         foreach (['title', 'status'] as $field) {
             $this->assertSame(1, preg_match('~<label for="'.$field.'"[^>]*>(.*?)</label>~s', $response->getContent(), $label));

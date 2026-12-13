@@ -38,23 +38,10 @@ other content editors lay it out (#274); see _form.blade.php.
 --}}
 
 @php
-    // The publish / close fields are datetime-local: a wall clock with no
-    // offset. Dixlase stores UTC and shows the display timezone, so the
-    // fields are rendered and read in that timezone, and named with it.
-    $displayTimezone = \Plugins\DixlaseBlog\App\Support\DisplayTimezoneDatetime::zone();
-
-    $statusOptions = [
-        'draft' => \App\Enums\ContentStatus::DRAFT->label(),
-        'published' => \App\Enums\ContentStatus::PUBLISHED->label(),
-        'scheduled' => \App\Enums\ContentStatus::SCHEDULED->label(),
-    ];
-
     // Without the right to publish a post is saved only as a draft (see
     // BlogPublishPolicy). A live post such a member cannot change keeps every
-    // choice, so its status still reads correctly.
-    if (! ($canPublish ?? true) && ($canChangePost ?? true)) {
-        $statusOptions = array_intersect_key($statusOptions, ['draft' => true]);
-    }
+    // choice, so its status still reads correctly. Null offers every status.
+    $allowedStatuses = (! ($canPublish ?? true) && ($canChangePost ?? true)) ? ['draft'] : null;
 
     // The sidebar Preview button posts the form, saved or not, and opens
     // the post in the theme's full layout in a new tab (an admin route, so
@@ -83,15 +70,6 @@ other content editors lay it out (#274); see _form.blade.php.
 
     // Summaries shown next to a closed section's title. They describe the
     // form as it was loaded (or as it came back from validation).
-    $currentStatus = (string) old('status', $statusSlug ?? 'draft');
-    $publishedAtValue = old('published_at', $post->published_at);
-    $publishSummary = $statusOptions[$currentStatus] ?? '';
-    if ($currentStatus === 'scheduled' && filled($publishedAtValue)) {
-        $publishSummary = __('dixlase-blog::admin.post_form.summary_scheduled', [
-            'date' => str_replace('T', ' ', (string) \Plugins\DixlaseBlog\App\Support\DisplayTimezoneDatetime::forInput($publishedAtValue)),
-        ]);
-    }
-
     $summaryCategoryIds = old('categories', $selectedCategoryIds ?? []);
     $summaryTags = old('tags', $tagNames ?? []);
     $classificationSummary = __('dixlase-blog::admin.post_form.summary_classification', [
@@ -100,10 +78,6 @@ other content editors lay it out (#274); see _form.blade.php.
     ]);
 
     $featuredSummary = filled(old('featured_media_id', $post->featured_media_id))
-        ? __('dixlase-blog::admin.post_form.summary_set')
-        : __('dixlase-blog::admin.post_form.summary_none');
-
-    $seoSummary = filled(old('seo_meta.description', $seoMeta?->description ?? null))
         ? __('dixlase-blog::admin.post_form.summary_set')
         : __('dixlase-blog::admin.post_form.summary_none');
 
@@ -134,67 +108,21 @@ other content editors lay it out (#274); see _form.blade.php.
     />
 
     {{-- The post's URL, for every post: where a visible post is read, or
-         where any other will be once published (#276). blogPostUrl follows
-         the slug field as it is typed. The open link is for a visible post
-         whose slug is unchanged; any other URL answers 404 until saved and
-         published, and the preview button shows the post meanwhile. An
-         empty slug is made from the title when saving, which the screen
-         cannot predict (a Japanese title gives a random one). --}}
+         where any other will be once published (#276). Core's block (#285)
+         follows the slug field as it is typed; the open link is for a
+         visible post whose slug is unchanged. An empty slug is made from the
+         title when saving, which the screen cannot predict. --}}
     @php
         $urlSlugPlaceholder = 'dixlase-blog-slug-placeholder';
-        $urlTemplate = route('dixlase-blog::front.show', ['slug' => $urlSlugPlaceholder]);
-        $savedSlug = $isEditMode ? (string) $post->getOriginal('slug') : '';
-        $isVisible = $isEditMode && $post->isCurrentlyVisible();
-        $currentSlug = trim((string) old('slug', $post->slug));
-        $currentUrl = $currentSlug === '' ? '' : str_replace($urlSlugPlaceholder, $currentSlug, $urlTemplate);
-        $slugChanged = $isEditMode && $currentSlug !== $savedSlug;
     @endphp
-    <div class="mt-3"
-         data-blog-post-url
-         x-data="blogPostUrl"
-         data-input-id="slug"
-         data-template="{{ $urlTemplate }}"
-         data-placeholder="{{ $urlSlugPlaceholder }}"
-         data-saved-slug="{{ $savedSlug }}"
-         data-visible="{{ $isVisible ? '1' : '0' }}"
-         data-slug="{{ $currentSlug }}">
-        <p class="text-xs font-semibold text-gray-700 dark:text-gray-300">
-            {{ __($isVisible ? 'dixlase-blog::admin.post_form.public_url_label' : 'dixlase-blog::admin.post_form.planned_url_label') }}
-        </p>
-
-        {{-- The whole URL, wrapped where it has to be; the buttons stay at its top. --}}
-        <p class="mt-1 flex min-w-0 items-start gap-2 text-xs" x-show="hasUrl" @if ($currentUrl === '') x-cloak @endif>
-            <span class="min-w-0 flex-1 break-all text-gray-600 dark:text-gray-400" x-text="url">{{ $currentUrl }}</span>
-            {{-- Only a URL that can be opened is written as a link; the
-                 script sets it as the slug changes, while the link is hidden. --}}
-            <a @if ($isVisible && ! $slugChanged) href="{{ $currentUrl }}" @endif :href="url" target="_blank" rel="noopener"
-               x-show="canOpen" @if (! ($isVisible && ! $slugChanged)) x-cloak @endif
-               class="shrink-0 text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
-               title="{{ __('dixlase-blog::admin.post_form.public_url_open') }}"
-               aria-label="{{ __('dixlase-blog::admin.post_form.public_url_open') }}">
-                <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
-            </a>
-            <button type="button"
-                    x-data="blogCopyUrl"
-                    data-url="{{ $currentUrl }}"
-                    :data-url="url"
-                    @click="copy"
-                    class="shrink-0 text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
-                    title="{{ __('dixlase-blog::admin.post_form.public_url_copy') }}"
-                    aria-label="{{ __('dixlase-blog::admin.post_form.public_url_copy') }}">
-                <i x-show="!copied" class="fas fa-copy" aria-hidden="true"></i>
-                <i x-show="copied" x-cloak class="fas fa-check text-green-600 dark:text-green-400" aria-hidden="true"></i>
-                <span x-show="copied" x-cloak class="sr-only" role="status">{{ __('dixlase-blog::admin.post_form.public_url_copied') }}</span>
-            </button>
-        </p>
-
-        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400" x-show="!hasUrl" @if ($currentUrl !== '') x-cloak @endif>
-            {{ __('dixlase-blog::admin.post_form.url_from_title') }}
-        </p>
-        <p class="mt-1 text-xs text-amber-700 dark:text-amber-300" x-show="changesOnSave" @if (! ($isVisible && $slugChanged)) x-cloak @endif>
-            {{ __('dixlase-blog::admin.post_form.url_changes_on_save') }}
-        </p>
-    </div>
+    <x-content-editor.public-url
+        :template="route('dixlase-blog::front.show', ['slug' => $urlSlugPlaceholder])"
+        :placeholder="$urlSlugPlaceholder"
+        slugInput="slug"
+        :slug="old('slug', $post->slug)"
+        :savedSlug="$isEditMode ? (string) $post->getOriginal('slug') : ''"
+        :visible="$isEditMode && $post->isCurrentlyVisible()"
+    />
 
     {{-- ===== 1. Slug / Excerpt ===== --}}
     <x-content-editor.sidebar-section
@@ -323,23 +251,34 @@ other content editors lay it out (#274); see _form.blade.php.
         </div>
     </x-content-editor.sidebar-section>
 
-    {{-- ===== 4. SEO (DixlaseSEO enabled, blog integration on) =====
-         x-dynamic-component keeps this view compiling without DixlaseSEO. --}}
+    {{-- ===== 4. SEO (the SEO extension enabled, blog integration on) =====
+         The extension's whole section (#285). x-dynamic-component keeps
+         this view compiling without it; an extension from before the
+         section existed gets its fields in the blog's own section. --}}
     @if (! empty($seoMetaEnabled))
-        <x-content-editor.sidebar-section
-            :title="__('dixlase-blog::admin.post_form.seo_section')"
-            icon="fas fa-magnifying-glass"
-            :summary="$seoSummary"
-            :errorFields="['seo_meta', 'seo_meta.*']"
-            rememberKey="dixlase-blog.post.seo"
-        >
+        @if (view()->exists('dixlase-seo::components.editor-section'))
             <x-dynamic-component
-                component="dixlase-seo::meta-fields"
-                :description="old('seo_meta.description', $seoMeta?->description)"
-                :ogpMediaId="old('seo_meta.ogp_media_id', $seoMeta?->ogpMediaId)"
-                :ogpMedia="$seoOgpMedia"
+                component="dixlase-seo::editor-section"
+                :title="__('dixlase-blog::admin.post_form.seo_section')"
+                :seoMeta="$seoMeta"
+                :seoOgpMedia="$seoOgpMedia"
+                rememberKey="dixlase-blog.post.seo"
             />
-        </x-content-editor.sidebar-section>
+        @else
+            <x-content-editor.sidebar-section
+                :title="__('dixlase-blog::admin.post_form.seo_section')"
+                icon="fas fa-magnifying-glass"
+                :errorFields="['seo_meta', 'seo_meta.*']"
+                rememberKey="dixlase-blog.post.seo"
+            >
+                <x-dynamic-component
+                    component="dixlase-seo::meta-fields"
+                    :description="old('seo_meta.description', $seoMeta?->description)"
+                    :ogpMediaId="old('seo_meta.ogp_media_id', $seoMeta?->ogpMediaId)"
+                    :ogpMedia="$seoOgpMedia"
+                />
+            </x-content-editor.sidebar-section>
+        @endif
     @endif
 
     {{-- ===== 5. Language and translation ===== --}}
@@ -355,37 +294,20 @@ other content editors lay it out (#274); see _form.blade.php.
                  A saved post can change it: its text stays, and a translation
                  filed under the new language moves to the old one. Choosing a
                  language the post has no translation in leaves the old one with
-                 no text of its own, so blogSourceLanguage asks to confirm it,
-                 and the update request refuses it unconfirmed (#133). --}}
+                 no text of its own, so core's field asks to confirm it, and the
+                 update request refuses it unconfirmed (#133, #285). --}}
             @if (! empty($multilingualEnabled))
-                <div class="mb-4"
-                     @if ($isEditMode)
-                         x-data="blogSourceLanguage"
-                         data-current="{{ $post->sourceLocale() }}"
-                         data-translated="{{ implode(',', $translatedLocales ?? []) }}"
-                         @change="pick($event)"
-                     @endif
-                >
-                    <x-form-label :for="'lang'" :text="__('dixlase-blog::admin.post.lang_label')" />
-                    <x-form-select
-                        id="lang"
-                        name="lang"
-                        :options="$languageOptions"
-                        :value="$langValue"
-                    />
-                    <x-form-help-text :text="__($isEditMode ? 'dixlase-blog::admin.post.lang_change_help' : 'dixlase-blog::admin.post.lang_help')" />
-                    <x-form-error name="lang" />
-                    @if ($isEditMode)
-                        <div class="mt-2" x-show="needsConfirmation" x-cloak>
-                            <x-form-toggle
-                                id="confirm_lang_change"
-                                name="confirm_lang_change"
-                                :label="__('dixlase-blog::admin.post.lang_change_confirm', ['old' => \App\Helpers\LocaleHelper::getLocaleName($post->sourceLocale(), false)])"
-                                :checked="(bool) old('confirm_lang_change', false)"
-                            />
-                        </div>
-                    @endif
-                </div>
+                <x-content-editor.source-language
+                    class="mb-4"
+                    :model="$post"
+                    :fields="\Plugins\DixlaseBlog\App\Services\BlogPostSourceLanguage::TRANSLATABLE_FIELDS"
+                    :sourceLocale="$isEditMode ? $post->sourceLocale() : null"
+                    :value="$langValue"
+                    :options="$languageOptions"
+                    :label="__('dixlase-blog::admin.post.lang_label')"
+                    :help="__('dixlase-blog::admin.post.lang_help')"
+                    :changeHelp="__('dixlase-blog::admin.post.lang_change_help')"
+                />
             @endif
 
             @if ($hasTranslateButton)
@@ -520,55 +442,19 @@ other content editors lay it out (#274); see _form.blade.php.
     </x-content-editor.sidebar-section>
 
     {{-- ===== 8. Publish settings: when the post is shown (bottom, per
-         operator request) ===== --}}
-    <x-content-editor.sidebar-section
+         operator request). Core's section (#285): status, and the publish
+         and close dates read in the display timezone. ===== --}}
+    <x-content-editor.publish-settings
         :title="__('dixlase-blog::admin.post_form.publish_section')"
-        icon="fas fa-calendar-check"
-        :open="true"
-        :summary="$publishSummary"
-        :errorFields="['status', 'published_at', 'closed_at']"
+        :status="$statusSlug"
+        :statuses="$allowedStatuses"
+        :publishedAt="old('published_at', $post->published_at)"
+        endName="closed_at"
+        :endAt="old('closed_at', $post->closed_at)"
+        :endLabel="__('dixlase-blog::admin.post.closed_at_label')"
+        :endHelp="__('dixlase-blog::admin.post.closed_at_help')"
+        :draftsOnlyHint="($canPublish ?? true) ? null : __('dixlase-blog::admin.post.drafts_only_hint')"
         rememberKey="dixlase-blog.post.publish"
-    >
-        {{-- Status --}}
-        <div>
-            <x-form-label :for="'status'" :text="__('dixlase-blog::admin.post.status_label')" :required="true" />
-            <x-form-select
-                id="status"
-                name="status"
-                :options="$statusOptions"
-                :value="$statusSlug"
-            />
-            <x-form-error name="status" />
-            @unless ($canPublish ?? true)
-                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ __('dixlase-blog::admin.post.drafts_only_hint') }}</p>
-            @endunless
-        </div>
-
-        {{-- Publish at --}}
-        <div class="mt-4">
-            <x-form-label :for="'published_at'" :text="__('dixlase-blog::admin.post.published_at_label')" />
-            <x-form-text
-                id="published_at"
-                name="published_at"
-                type="datetime-local"
-                :value="\Plugins\DixlaseBlog\App\Support\DisplayTimezoneDatetime::forInput(old('published_at', $post->published_at))"
-            />
-            <x-form-help-text :text="__('dixlase-blog::admin.post.published_at_help', ['timezone' => $displayTimezone])" />
-            <x-form-error name="published_at" />
-        </div>
-
-        {{-- Close at --}}
-        <div class="mt-4">
-            <x-form-label :for="'closed_at'" :text="__('dixlase-blog::admin.post.closed_at_label')" />
-            <x-form-text
-                id="closed_at"
-                name="closed_at"
-                type="datetime-local"
-                :value="\Plugins\DixlaseBlog\App\Support\DisplayTimezoneDatetime::forInput(old('closed_at', $post->closed_at))"
-            />
-            <x-form-help-text :text="__('dixlase-blog::admin.post.closed_at_help', ['timezone' => $displayTimezone])" />
-            <x-form-error name="closed_at" />
-        </div>
-    </x-content-editor.sidebar-section>
+    />
 
 </x-admin.right-sidebar>
