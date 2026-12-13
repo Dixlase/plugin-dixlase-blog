@@ -112,7 +112,7 @@
         ]
     },
     "requires": {
-        "dixlase": ">=0.2.18",
+        "dixlase": ">=0.3.2",
         "dixlase_api": "^0.1",
         "php": ">=8.3"
     },

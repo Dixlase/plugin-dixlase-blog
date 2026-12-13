@@ -34,7 +34,7 @@ export default function blogFeaturedPreview() {
         alt: '',
         // Declared here so they stay on this component. Alpine stores a
         // property assigned without a declaration on the outermost x-data,
-        // where it overwrote blogPreviewTitle's (#203).
+        // where another component's could overwrite it (#203).
         _input: null,
         _onSelected: null,
         _onChange: null,

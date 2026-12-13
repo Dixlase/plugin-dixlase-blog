@@ -45,6 +45,7 @@ use App\Enums\ContentStorageType;
 use App\Models\Media;
 use App\Models\Member;
 use App\Services\Content\FileContentPublisher;
+use App\Traits\HasPublishWindow;
 use App\Traits\HasRevisions;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -86,6 +87,7 @@ class BlogPost extends Model implements DeclaresScriptCapableParts, ProvidesFile
 {
     use HasFactory;
     use HasLocalizedFields;
+    use HasPublishWindow;
     use HasRevisions;
     use SoftDeletes;
 
@@ -272,27 +274,15 @@ class BlogPost extends Model implements DeclaresScriptCapableParts, ProvidesFile
     }
 
     /**
-     * Apply all three public-visibility filters together: PUBLISHED or
-     * SCHEDULED status, non-null published_at not in the future, and a
-     * closed_at that is either unset or still in the future. Used by every
-     * public-facing query, so a SCHEDULED post appears once its
-     * published_at passes (as in DixlasePages; nothing flips the status)
-     * and no post shows before published_at or after closed_at.
-     *
-     * @param  Builder<self>  $query
-     * @return Builder<self>
+     * The post's public window ends at closed_at. core's HasPublishWindow
+     * (#285) supplies scopeCurrentlyVisible() and isCurrentlyVisible():
+     * PUBLISHED or SCHEDULED, a published_at that has passed, and a
+     * closed_at that is unset or still ahead. A SCHEDULED post appears once
+     * its published_at passes; nothing flips the status.
      */
-    public function scopeCurrentlyVisible(Builder $query): Builder
+    protected function publishWindowEndColumn(): ?string
     {
-        $now = now();
-
-        return $query
-            ->whereIn('status', [ContentStatus::PUBLISHED->value, ContentStatus::SCHEDULED->value])
-            ->whereNotNull('published_at')
-            ->where('published_at', '<=', $now)
-            ->where(function (Builder $q) use ($now) {
-                $q->whereNull('closed_at')->orWhere('closed_at', '>', $now);
-            });
+        return 'closed_at';
     }
 
     /**
@@ -383,18 +373,6 @@ class BlogPost extends Model implements DeclaresScriptCapableParts, ProvidesFile
         }
 
         return $fallback ? $this->getAttribute($field) : null;
-    }
-
-    /**
-     * Whether the public pages show this post now; the same test as
-     * scopeCurrentlyVisible().
-     */
-    public function isCurrentlyVisible(): bool
-    {
-        return $this->isPublished()
-            && $this->published_at !== null
-            && ! $this->published_at->isFuture()
-            && ($this->closed_at === null || $this->closed_at->isFuture());
     }
 
     public function isPublished(): bool
