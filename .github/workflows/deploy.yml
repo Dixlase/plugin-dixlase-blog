@@ -307,6 +307,16 @@ jobs:
               # this push take effect on the next request without waiting for
               # OPcache revalidation or a PHP-FPM reload.
               docker exec $RUN_AS "$PHP_CONTAINER" php $APP_ROOT/artisan optimize:clear
+
+              # Bring the recorded extension versions back in line with the
+              # manifests this deploy just placed. A deploy places files and installs
+              # nothing, so without this the admin panel offers an update to the
+              # version already on disk, and accepting it deletes the directory this
+              # deploy owns. Run as www-data with HOME set, as core's deploy does. A
+              # failure is a warning, not a failed deploy: the files are already
+              # live. Dixlase/dixlase-core#1232.
+              docker exec -u www-data -e HOME=/tmp "$PHP_CONTAINER" php "$APP_ROOT/artisan" dls:extensions:reconcile-versions \
+                || echo "  warning: $SITE: could not reconcile the extension versions"
             done
 
             # One site's bad checkout must not withhold the update from the
