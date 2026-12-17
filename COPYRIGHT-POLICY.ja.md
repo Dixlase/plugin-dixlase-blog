@@ -20,7 +20,7 @@
 
 Dixlase Blog は、以下の 2 つのライセンスにより並行して配布され、受領者はいずれか一方を選択します。
 
-  (a) GNU General Public License バージョン 3 またはそれ以降(以下「GPL」といいます)([`LICENSE`](./LICENSE))
+  (a) GNU General Public License バージョン 3(以下「GPL」といいます)([`LICENSE`](./LICENSE))
 
   (b) GPL の遵守を希望しない当事者向けに exc-D inc. が別途提供する商用ライセンス([`LICENSE.commercial`](./LICENSE.commercial))
 

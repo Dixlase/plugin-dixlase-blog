@@ -3,7 +3,7 @@
     "description": "Blog plugin for Dixlase: posts, categories and tags, comments, a sidebar, archives and an RSS feed.",
     "type": "dixlase-plugin",
     "version": "0.5.4-dev",
-    "license": "GPL-3.0-or-later",
+    "license": "GPL-3.0-only",
     "authors": [
         {
             "name": "exc-D inc.",

@@ -10,7 +10,7 @@
 
 Dixlase Blog は以下のデュアルライセンス方式で配布されています:
 
-  (a) GNU General Public License バージョン 3 またはそれ以降
+  (a) GNU General Public License バージョン 3
       (GPL-3.0); および
 
   (b) exc-D inc. から提供される商用ライセンス
@@ -26,7 +26,7 @@ Dixlase Blog を独自製品に組み込みたい場合や、GPL の配布要件
   Website: https://exc-d.com
 
 商用ライセンスの条項が公開されるまでは、Dixlase Blog の
-利用はすべて LICENSE-ja ファイルに記載された GPL-3.0 の条項に
+利用はすべて LICENSE ファイルに記載された GPL-3.0 の条項に
 従います。
 
 Dixlase Blog の商用ライセンスは、Dixlase Core の商用ライセンス

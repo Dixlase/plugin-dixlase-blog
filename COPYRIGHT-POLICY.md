@@ -20,7 +20,7 @@ This document explains how copyright in **Dixlase Blog** is handled. Where this 
 
 Dixlase Blog is distributed under two parallel licenses, and recipients choose one:
 
-  (a) the GNU General Public License version 3 or later ("GPL"), as set out in [`LICENSE`](./LICENSE); and
+  (a) the GNU General Public License version 3 ("GPL"), as set out in [`LICENSE`](./LICENSE); and
 
   (b) a separate commercial license offered by exc-D inc., as set out in [`LICENSE.commercial`](./LICENSE.commercial).
 
