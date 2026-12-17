@@ -52,7 +52,7 @@ For instructions, see [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 | Layer | Document |
 |---|---|
-| Open-source license | [`LICENSE`](./LICENSE) — GPL v3 |
+| Open-source license | [`LICENSE`](./LICENSE) — GPL-3.0-or-later |
 | Commercial license | [`LICENSE.commercial`](./LICENSE.commercial) |
 | Individual contributor agreement | https://github.com/Dixlase/dixlase-core/blob/main/CLA-INDIVIDUAL.md |
 | Corporate contributor agreement | https://github.com/Dixlase/dixlase-core/blob/main/CLA-CORPORATE.md |

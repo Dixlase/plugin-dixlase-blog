@@ -10,7 +10,7 @@
 
 Dixlase Blog is dual-licensed under:
 
-  (a) the GNU General Public License version 3 or later (GPL-3.0); and
+  (a) the GNU General Public License version 3 or later (GPL-3.0-or-later); and
 
   (b) a commercial license available from exc-D inc.
 
@@ -26,7 +26,7 @@ released from the GPL distribution requirements — please contact:
   Website: https://exc-d.com
 
 Until the commercial license terms are published, all use of
-Dixlase Blog is governed by the GPL-3.0 terms in the LICENSE
+Dixlase Blog is governed by the GPL-3.0-or-later terms in the LICENSE
 file.
 
 The commercial license for Dixlase Blog is offered separately

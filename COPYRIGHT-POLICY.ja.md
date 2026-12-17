@@ -52,7 +52,7 @@ CLA モデルにおいては、コントリビューターはコントリビュ�
 
 | 階層 | 文書 |
 |---|---|
-| オープンソースライセンス | [`LICENSE`](./LICENSE) — GPL v3 |
+| オープンソースライセンス | [`LICENSE`](./LICENSE) — GPL-3.0-or-later |
 | 商用ライセンス | [`LICENSE.commercial`](./LICENSE.commercial) |
 | 個人コントリビューター契約 | https://github.com/Dixlase/dixlase-core/blob/main/CLA-INDIVIDUAL.md |
 | 法人コントリビューター契約 | https://github.com/Dixlase/dixlase-core/blob/main/CLA-CORPORATE.md |

@@ -19,7 +19,7 @@ This plugin does **not** maintain its own copies of the CLA. The canonical CLA i
 
 ## Why a CLA is required
 
-**Dixlase Blog is dual-licensed** under GPL-3.0 + a commercial license offered by exc-D inc. Maintaining this dual-license model legally requires that exc-D be able to sublicense incoming contributions under both license tracks. The CLA grants exc-D the rights necessary to do so, while you retain ownership of your contributions.
+**Dixlase Blog is dual-licensed** under GPL-3.0-or-later + a commercial license offered by exc-D inc. Maintaining this dual-license model legally requires that exc-D be able to sublicense incoming contributions under both license tracks. The CLA grants exc-D the rights necessary to do so, while you retain ownership of your contributions.
 
 In summary, by signing the CLA:
 

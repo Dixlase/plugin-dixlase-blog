@@ -164,8 +164,8 @@ Colours follow the theme's Tailwind colour tokens and its dark mode; to restyle 
 
 Dixlase Blog is distributed under a **dual license**:
 
-- **Open Source License**: [GNU General Public License v3](./LICENSE)
-- **Commercial License**: For use cases where GPL v3 compliance is not feasible, a separate commercial license is available — see [LICENSE.commercial](./LICENSE.commercial) (currently a draft) or contact **info@dixlase.org**.
+- **Open Source License**: [GNU General Public License v3 or later](./LICENSE)
+- **Commercial License**: For use cases where GPL compliance is not feasible, a separate commercial license is available — see [LICENSE.commercial](./LICENSE.commercial) (currently a draft) or contact **info@dixlase.org**.
 
 A short overview of how these files fit together is in [NOTICE](./NOTICE) ([日本語](./NOTICE.ja)).
 

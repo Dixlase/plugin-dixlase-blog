@@ -146,8 +146,8 @@ php artisan dls:blog:post:export hello-world --output=drafts/hello.md
 
 Dixlase Blog は **デュアルライセンス** で配布されています。
 
-- **オープンソースライセンス**: [GNU General Public License v3](./LICENSE)
-- **商用ライセンス**: GPL v3 の遵守が現実的でないユースケース向けに、別途商用ライセンスを用意しています。[LICENSE.commercial](./LICENSE.commercial)(現在は草案)を参照するか、**info@dixlase.org** までご連絡ください。
+- **オープンソースライセンス**: [GNU General Public License v3 またはそれ以降](./LICENSE)
+- **商用ライセンス**: GPL の遵守が現実的でないユースケース向けに、別途商用ライセンスを用意しています。[LICENSE.commercial](./LICENSE.commercial)(現在は草案)を参照するか、**info@dixlase.org** までご連絡ください。
 
 各ファイルの関係の概要は [NOTICE.ja](./NOTICE.ja)([English](./NOTICE))にあります。
 
