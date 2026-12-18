@@ -31,12 +31,9 @@
 
 namespace Plugins\DixlaseBlog\App\Http\Requests\Admin;
 
-use App\Helpers\LocaleHelper;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 use Plugins\DixlaseBlog\App\Http\Requests\Admin\Concerns\NullsBlankInput;
-use Plugins\DixlaseBlog\App\Models\BlogPost;
-use Plugins\DixlaseBlog\App\Models\BlogTag;
+use Plugins\DixlaseBlog\App\Services\BlogTags;
 
 /**
  * Adding or renaming a tag on the Tags screen. The name and the slug are
@@ -58,15 +55,8 @@ class BlogTagRequest extends FormRequest
     {
         // Read by name, as the controllers do: {tag} on update, none on store.
         $tagId = $this->route('tag');
-        $unique = fn (string $column) => Rule::unique('plg_dixlase_blog_tags', $column)
-            ->ignore($tagId !== null ? (int) $tagId : null);
 
-        return [
-            'name' => ['required', 'string', 'max:'.BlogTag::NAME_MAX, $unique('name')],
-            'slug' => ['nullable', 'string', 'max:'.BlogTag::NAME_MAX, 'regex:'.BlogPost::SLUG_PATTERN, $unique('slug')],
-            // Used only while the site serves several languages.
-            'lang' => ['nullable', 'string', Rule::in(LocaleHelper::supportedLocales())],
-        ];
+        return BlogTags::rules($tagId !== null ? (int) $tagId : null);
     }
 
     /**

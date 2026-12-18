@@ -5,6 +5,22 @@ All notable changes to the Dixlase Blog plugin are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this plugin follows Semantic Versioning.
 
+## [0.5.4] — 2026-12-18
+
+Version 0.5.4 is named by the maintainer; it collects every change since 0.5.3 (#289, #290, #293).
+
+### Changed
+
+- The plugin is licensed under the GNU General Public License version 3, without "or later". The
+  source headers and the license fields in the manifests now say `GPL-3.0-only`; the text of
+  `LICENSE` is unchanged (#293).
+
+### Development
+
+- Vite is updated to 8.3.7 for CVE-2026-140097, which concerns a development server exposed to the
+  network (#290).
+- The deploy workflow reconciles the recorded versions after deploying (#289).
+
 ## [0.5.3] — 2026-12-13
 
 Version 0.5.3 is named by the maintainer; it collects every change since 0.5.2 (#286). It requires
