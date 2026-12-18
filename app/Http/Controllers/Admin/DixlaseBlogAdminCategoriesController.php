@@ -44,11 +44,11 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Plugins\DixlaseBlog\App\Http\Requests\Admin\BlogCategoryStoreRequest;
 use Plugins\DixlaseBlog\App\Http\Requests\Admin\BlogCategoryUpdateRequest;
 use Plugins\DixlaseBlog\App\Models\BlogCategory;
+use Plugins\DixlaseBlog\App\Services\BlogCategories;
 
 class DixlaseBlogAdminCategoriesController extends Controller
 {
@@ -82,17 +82,10 @@ class DixlaseBlogAdminCategoriesController extends Controller
         ]));
     }
 
-    public function store(BlogCategoryStoreRequest $request): RedirectResponse
+    public function store(BlogCategoryStoreRequest $request, BlogCategories $categories): RedirectResponse
     {
-        $data = $request->validated();
-        $data['slug'] = $this->resolveSlug($data['slug'] ?? null, $data['label']);
-        $data['lang'] = filled($data['lang'] ?? null) ? $data['lang'] : LocaleHelper::getSiteDefaultLocale();
-        // Form input is text: "3", not 3.
-        $parentId = isset($data['parent_id']) ? (int) $data['parent_id'] : null;
-        $data['display_order'] = $data['display_order'] ?? $this->nextDisplayOrder($parentId);
-
         try {
-            BlogCategory::create($data);
+            $categories->create($request->validated());
         } catch (DomainException $e) {
             return back()
                 ->withInput()
@@ -111,15 +104,12 @@ class DixlaseBlogAdminCategoriesController extends Controller
      * parameters reach controller methods by position, so reading them by
      * name keeps working whatever groups surround the route.
      */
-    public function update(BlogCategoryUpdateRequest $request): RedirectResponse
+    public function update(BlogCategoryUpdateRequest $request, BlogCategories $categories): RedirectResponse
     {
         $category = BlogCategory::query()->findOrFail((int) $request->route('category'));
 
-        $data = $request->validated();
-        $data['slug'] = $this->resolveSlug($data['slug'] ?? null, $data['label'], $category->id);
-
         try {
-            $category->update($data);
+            $categories->update($category, $request->validated());
         } catch (DomainException $e) {
             return back()
                 ->withInput()
@@ -172,15 +162,16 @@ class DixlaseBlogAdminCategoriesController extends Controller
             ->with('success', __('dixlase-blog::admin.flash.category_moved_up'));
     }
 
-    public function destroy(Request $request): RedirectResponse
+    public function destroy(Request $request, BlogCategories $categories): RedirectResponse
     {
         $category = BlogCategory::query()->findOrFail((int) $request->route('category'));
 
         try {
-            $category->delete();
-        } catch (QueryException $e) {
-            // restrictOnDelete on parent_id rejects deletion when children
-            // exist; surface that as a flash error instead of a 500.
+            $categories->delete($category);
+        } catch (DomainException|QueryException $e) {
+            // A category with children is refused (restrictOnDelete on
+            // parent_id backs that up); surface it as a flash error
+            // instead of a 500.
             return back()->withErrors([
                 'category' => __('dixlase-blog::admin.flash.category_has_children'),
             ]);
@@ -189,40 +180,6 @@ class DixlaseBlogAdminCategoriesController extends Controller
         return redirect()
             ->route('dixlase-blog::admin.blog.categories.index')
             ->with('success', __('dixlase-blog::admin.flash.category_deleted'));
-    }
-
-    private function resolveSlug(?string $candidate, string $label, ?int $excludeId = null): string
-    {
-        $base = trim((string) $candidate);
-        if ($base === '') {
-            $base = Str::slug($label);
-            if ($base === '') {
-                $base = 'category-'.substr(md5($label.microtime(true)), 0, 8);
-            }
-        }
-
-        $slug = $base;
-        $suffix = 2;
-        while (
-            BlogCategory::query()
-                ->where('slug', $slug)
-                ->when($excludeId !== null, fn ($q) => $q->where('id', '!=', $excludeId))
-                ->exists()
-        ) {
-            $slug = $base.'-'.$suffix;
-            $suffix++;
-        }
-
-        return $slug;
-    }
-
-    private function nextDisplayOrder(?int $parentId): int
-    {
-        $max = (int) BlogCategory::query()
-            ->where('parent_id', $parentId)
-            ->max('display_order');
-
-        return $max + 10;
     }
 
     /**

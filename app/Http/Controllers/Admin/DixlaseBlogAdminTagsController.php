@@ -41,6 +41,7 @@ use Illuminate\Routing\Controller;
 use Illuminate\View\View;
 use Plugins\DixlaseBlog\App\Http\Requests\Admin\BlogTagRequest;
 use Plugins\DixlaseBlog\App\Models\BlogTag;
+use Plugins\DixlaseBlog\App\Services\BlogTags;
 
 /**
  * The Tags screen: every tag with its number of posts, to add, rename or
@@ -92,15 +93,9 @@ class DixlaseBlogAdminTagsController extends Controller
         return response()->json(['tags' => $tags]);
     }
 
-    public function store(BlogTagRequest $request): RedirectResponse
+    public function store(BlogTagRequest $request, BlogTags $tags): RedirectResponse
     {
-        $data = $request->validated();
-
-        BlogTag::create([
-            'name' => $data['name'],
-            'slug' => BlogTag::freeSlug($data['slug'] ?? null, $data['name']),
-            'lang' => $this->chosenLang($data['lang'] ?? null) ?? LocaleHelper::getSiteDefaultLocale(),
-        ]);
+        $tags->create($request->validated());
 
         return redirect()
             ->route('dixlase-blog::admin.blog.tags.index')
@@ -111,30 +106,13 @@ class DixlaseBlogAdminTagsController extends Controller
      * {tag} is read by name, as in the other blog controllers (see
      * DixlaseBlogAdminPostsController::edit).
      */
-    public function update(BlogTagRequest $request): RedirectResponse
+    public function update(BlogTagRequest $request, BlogTags $tags): RedirectResponse
     {
-        $tag = BlogTag::query()->findOrFail((int) $request->route('tag'));
-        $data = $request->validated();
-
-        $tag->update([
-            'name' => $data['name'],
-            'slug' => BlogTag::freeSlug($data['slug'] ?? null, $data['name'], $tag->id),
-            // Kept as it is unless chosen; a tag saved without one (the
-            // sample tag) takes the site's language.
-            'lang' => $this->chosenLang($data['lang'] ?? null) ?? $tag->lang ?? LocaleHelper::getSiteDefaultLocale(),
-        ]);
+        $tags->update(BlogTag::query()->findOrFail((int) $request->route('tag')), $request->validated());
 
         return redirect()
             ->route('dixlase-blog::admin.blog.tags.index')
             ->with('success', __('dixlase-blog::admin.flash.tag_updated'));
-    }
-
-    /**
-     * The submitted language, honoured only while the site serves several.
-     */
-    private function chosenLang(?string $lang): ?string
-    {
-        return LocaleHelper::localeUrlRoutingEnabled() && filled($lang) ? $lang : null;
     }
 
     /**
@@ -151,9 +129,9 @@ class DixlaseBlogAdminTagsController extends Controller
     /**
      * The tag leaves its posts (the pivot rows cascade); the posts stay.
      */
-    public function destroy(Request $request): RedirectResponse
+    public function destroy(Request $request, BlogTags $tags): RedirectResponse
     {
-        BlogTag::query()->findOrFail((int) $request->route('tag'))->delete();
+        $tags->delete(BlogTag::query()->findOrFail((int) $request->route('tag')));
 
         return redirect()
             ->route('dixlase-blog::admin.blog.tags.index')

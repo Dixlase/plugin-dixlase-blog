@@ -141,6 +141,30 @@ php artisan dls:blog:post:export hello-world --output=drafts/hello.md
 - Importing the file again without editing it leaves the post unchanged
 - It only reads, so it runs in any environment
 
+### Managing categories and tags from the command line
+
+The Categories and Tags screens have command-line counterparts, for preparing the categories and tags a batch of posts needs before importing them:
+
+```bash
+php artisan dls:blog:category:list
+php artisan dls:blog:category:create "Security" --slug=security --parent=thinking --dry-run
+php artisan dls:blog:category:create "Security" --slug=security --parent=thinking
+php artisan dls:blog:category:update security --label="Security notes" --no-parent
+php artisan dls:blog:category:delete security
+
+php artisan dls:blog:tag:list
+php artisan dls:blog:tag:create "Release notes" --slug=release-notes
+php artisan dls:blog:tag:update release-notes --name="Releases"
+php artisan dls:blog:tag:delete release-notes
+```
+
+- They check and save with the screens' own rules: the slug's form and uniqueness, the parent, the depth limit of the category tree
+- A category or tag is named by its slug, and so is a parent (`--parent=<slug>`; `--no-parent` moves it to the top). `update` changes only what is given
+- An import's `categories:` must name categories that exist, so create new ones first. A tag named in `tags:` is made on import, with a slug made from its name (a hash for a name with no Latin letters); create it first to choose the slug
+- `delete` says how many posts lose the category or tag; the posts stay. A category with children is not deleted
+- `--dry-run` shows what would change and writes nothing; `--json` prints one object for scripts
+- As with the import, outside `APP_ENV=local` a command that writes asks first; `--force` answers for it
+
 ## Customising the templates
 
 The front pages use the plugin's own templates and stylesheet. To change a template, copy it from `resources/views/` to one of these directories, keeping its relative path (for example `front/show.blade.php`). The first directory that holds the file wins:
