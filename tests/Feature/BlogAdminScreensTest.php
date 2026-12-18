@@ -34,6 +34,7 @@ declare(strict_types=1);
 
 namespace Plugins\DixlaseBlog\Tests\Feature;
 
+use App\Enums\ContentEditorType;
 use App\Enums\MemberRole;
 use App\Http\Middleware\CheckInstallationReady;
 use App\Http\Middleware\CheckMaintenanceMode;
@@ -168,6 +169,24 @@ class BlogAdminScreensTest extends TestCase
             ->assertSee('href="'.$public.'"', false)
             ->assertSee($draft, false)
             ->assertDontSee('href="'.$draft.'"', false);
+    }
+
+    public function test_the_post_list_shows_each_post_editor_type(): void
+    {
+        $this->actingAs(Member::factory()->create(['role' => MemberRole::ADMIN, 'status' => 1]));
+        app(BlogPostService::class)->create([
+            'title' => 'HTML post',
+            'slug' => 'html-post',
+            'content' => '<p>Body</p>',
+            'editor_type' => 'html',
+            'status' => 'draft',
+        ], null);
+
+        // Core's type icon, with the type's label for the tooltip and screen readers.
+        $this->get(route('dixlase-blog::admin.blog.index'))->assertOk()
+            ->assertSee('data-editor-type="'.$this->post->editor_type->slug().'"', false)
+            ->assertSee('data-editor-type="html"', false)
+            ->assertSee('<span class="sr-only">'.__(ContentEditorType::HTML->translationKey()).'</span>', false);
     }
 
     public function test_the_editor_links_to_the_post_or_its_preview(): void
