@@ -6,7 +6,7 @@
  *
  * Dixlase Blog is dual-licensed. You may use this file under either:
  *
- *   (a) the GNU General Public License version 3 or later, as published
+ *   (a) the GNU General Public License version 3, as published
  *       by the Free Software Foundation; or
  *
  *   (b) a commercial license agreement obtained from exc-D inc.
