@@ -77,6 +77,8 @@ Dixlase Blog is dual-licensed. You may use this file under either:
                                     <td class="admin-table__cell admin-table__cell--primary" data-label="{{ __('dixlase-blog::admin.post_index.col_title') }}" role="gridcell">
                                         <div class="flex flex-col gap-1">
                                             <div class="admin-table__primary-content">
+                                                {{-- The editor the post is written in (#295). --}}
+                                                <x-content-editor.type-icon :type="$post->editor_type" class="mr-1" />
                                                 <a href="{{ route('dixlase-blog::admin.blog.edit', ['post' => $post->id]) }}" class="hover:underline font-medium">
                                                     {{ $post->title }}
                                                 </a>
