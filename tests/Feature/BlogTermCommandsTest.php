@@ -181,7 +181,7 @@ class BlogTermCommandsTest extends TestCase
     public function test_deleting_a_category_keeps_its_posts(): void
     {
         $category = BlogCategory::create(['label' => 'Gone', 'slug' => 'gone-cli', 'display_order' => 10]);
-        $post = $this->post('kept-post', categories: [$category->id]);
+        $post = $this->makePost('kept-post', categories: [$category->id]);
 
         $this->artisan('dls:blog:category:delete', ['category' => 'gone-cli', '--dry-run' => true])
             ->expectsOutputToContain('1 post(s) would lose it')
@@ -231,7 +231,7 @@ class BlogTermCommandsTest extends TestCase
         $this->assertSame($tag->id, $result['tag']['id']);
 
         // A post that names the tag finds it, and keeps the slug given here.
-        $post = $this->post('tagged-post', tags: ['セキュリティ']);
+        $post = $this->makePost('tagged-post', tags: ['セキュリティ']);
         $this->assertSame(['security'], $post->tags()->pluck('slug')->all());
     }
 
@@ -249,7 +249,7 @@ class BlogTermCommandsTest extends TestCase
     public function test_a_tag_is_renamed_and_deleted(): void
     {
         $tag = BlogTag::create(['name' => 'Old tag', 'slug' => 'old-tag-cli', 'lang' => 'en']);
-        $post = $this->post('tag-post', tags: ['Old tag']);
+        $post = $this->makePost('tag-post', tags: ['Old tag']);
 
         $this->artisan('dls:blog:tag:update', ['tag' => 'old-tag-cli', '--name' => 'New tag', '--force' => true])
             ->expectsOutputToContain('name: Old tag -> New tag')
@@ -271,7 +271,7 @@ class BlogTermCommandsTest extends TestCase
     public function test_the_tag_list_counts_posts(): void
     {
         BlogTag::create(['name' => 'Counted', 'slug' => 'counted-cli', 'lang' => 'en']);
-        $this->post('counted-post', tags: ['Counted']);
+        $this->makePost('counted-post', tags: ['Counted']);
 
         Artisan::call('dls:blog:tag:list', ['--json' => true]);
         $tags = collect(json_decode(Artisan::output(), true)['tags'])->keyBy('slug');
@@ -303,7 +303,7 @@ class BlogTermCommandsTest extends TestCase
      * @param  list<int>  $categories
      * @param  list<string>  $tags
      */
-    private function post(string $slug, array $categories = [], array $tags = []): BlogPost
+    private function makePost(string $slug, array $categories = [], array $tags = []): BlogPost
     {
         return app(BlogPostService::class)->create([
             'title' => $slug,
