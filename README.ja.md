@@ -123,6 +123,30 @@ php artisan dls:blog:post:export hello-world --output=drafts/hello.md
 - 書き出したファイルを手を入れずに取り込み直しても、記事は変わらない
 - 読むだけなので、どの環境でも動く
 
+### コマンドでカテゴリーとタグを扱う
+
+カテゴリーとタグの画面には、同じことをするコマンドがある。記事をまとめて取り込む前に、必要なカテゴリーやタグを用意するときに使う。
+
+```bash
+php artisan dls:blog:category:list
+php artisan dls:blog:category:create "セキュリティ" --slug=security --parent=thinking --dry-run
+php artisan dls:blog:category:create "セキュリティ" --slug=security --parent=thinking
+php artisan dls:blog:category:update security --label="セキュリティの話" --no-parent
+php artisan dls:blog:category:delete security
+
+php artisan dls:blog:tag:list
+php artisan dls:blog:tag:create "リリースノート" --slug=release-notes
+php artisan dls:blog:tag:update release-notes --name="リリース"
+php artisan dls:blog:tag:delete release-notes
+```
+
+- 画面と同じルールで確かめて保存する。スラッグの形と重複、親、カテゴリーの階層の深さの上限を確かめる
+- カテゴリーやタグはスラッグで指定する。親もスラッグで指定する（`--parent=<slug>`。一番上に移すときは `--no-parent`）。`update` は指定したものだけを変える
+- 取り込みの `categories:` には、あるカテゴリーしか書けないので、新しいカテゴリーは先に作る。`tags:` に書いたタグは取り込みのときに作られ、スラッグは名前から作られる（英字のない名前ではハッシュになる）。スラッグを決めたいときは先に作る
+- `delete` は、いくつの記事からカテゴリーやタグが外れるかを表示する。記事は残る。子があるカテゴリーは削除しない
+- `--dry-run` は何が変わるかを表示し、何も書かない。`--json` はスクリプト用に1つのオブジェクトを出す
+- 取り込みと同じく、`APP_ENV=local` 以外では、書き込むコマンドは先に確認する。`--force` で確認を省く
+
 ## テンプレートの変更
 
 表側のページは、プラグインのテンプレートとスタイルシートで表示します。テンプレートを変えるには、`resources/views/` からファイルを次のどちらかのディレクトリへ、相対パスを保ったまま(例: `front/show.blade.php`)コピーします。最初にファイルが見つかったディレクトリのものが使われます。

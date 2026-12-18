@@ -33,11 +33,9 @@ declare(strict_types=1);
 
 namespace Plugins\DixlaseBlog\App\Http\Requests\Admin;
 
-use App\Helpers\LocaleHelper;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 use Plugins\DixlaseBlog\App\Http\Requests\Admin\Concerns\NullsBlankInput;
-use Plugins\DixlaseBlog\App\Models\BlogPost;
+use Plugins\DixlaseBlog\App\Services\BlogCategories;
 
 class BlogCategoryStoreRequest extends FormRequest
 {
@@ -53,16 +51,7 @@ class BlogCategoryStoreRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            'label' => ['required', 'string', 'max:255'],
-            'slug' => [
-                'nullable', 'string', 'max:200', 'regex:'.BlogPost::SLUG_PATTERN,
-                Rule::unique('plg_dixlase_blog_categories', 'slug'),
-            ],
-            'parent_id' => ['nullable', 'integer', 'exists:plg_dixlase_blog_categories,id'],
-            'display_order' => ['nullable', 'integer', 'min:0'],
-            'lang' => ['nullable', 'string', Rule::in(LocaleHelper::supportedLocales())],
-        ];
+        return BlogCategories::createRules();
     }
 
     protected function prepareForValidation(): void

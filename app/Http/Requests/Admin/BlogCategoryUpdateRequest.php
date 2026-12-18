@@ -34,10 +34,9 @@ declare(strict_types=1);
 namespace Plugins\DixlaseBlog\App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 use Plugins\DixlaseBlog\App\Http\Requests\Admin\Concerns\NullsBlankInput;
 use Plugins\DixlaseBlog\App\Models\BlogCategory;
-use Plugins\DixlaseBlog\App\Models\BlogPost;
+use Plugins\DixlaseBlog\App\Services\BlogCategories;
 
 class BlogCategoryUpdateRequest extends FormRequest
 {
@@ -67,28 +66,7 @@ class BlogCategoryUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
-        $categoryId = $this->categoryBeingUpdated()?->id;
-
-        $slugRule = Rule::unique('plg_dixlase_blog_categories', 'slug');
-        if ($categoryId !== null) {
-            $slugRule = $slugRule->ignore($categoryId);
-        }
-
-        return [
-            'label' => ['required', 'string', 'max:255'],
-            'slug' => ['nullable', 'string', 'max:200', 'regex:'.BlogPost::SLUG_PATTERN, $slugRule],
-            'parent_id' => [
-                'nullable',
-                'integer',
-                'exists:plg_dixlase_blog_categories,id',
-                // Disallow self-parent at the validation layer; the model's
-                // saving hook also catches this and any deeper cycles.
-                $categoryId !== null
-                    ? Rule::notIn([$categoryId])
-                    : 'string',
-            ],
-            'display_order' => ['nullable', 'integer', 'min:0'],
-        ];
+        return BlogCategories::updateRules($this->categoryBeingUpdated()?->id);
     }
 
     protected function prepareForValidation(): void
