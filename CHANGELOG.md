@@ -5,6 +5,19 @@ All notable changes to the Dixlase Blog plugin are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this plugin follows Semantic Versioning.
 
+## [0.5.5] — 2026-12-21
+
+Version 0.5.5 is named by the maintainer; it collects every change since 0.5.4 (#297, #299).
+
+### Added
+
+- Categories and tags can be managed from the command line: `dls:blog:category:list`, `create`, `update`
+  and `delete`, and the same for `dls:blog:tag`, so the categories and tags a batch of posts needs can be
+  prepared before `dls:blog:post:import` (#297).
+- The post list shows which editor each entry is written in, with core's `<x-content-editor.type-icon>`
+  beside the title; the editor's name is the tooltip and the screen-reader text. `requires.dixlase` is now
+  `>=0.3.5`, the first core release with the component (#299).
+
 ## [0.5.4] — 2026-12-18
 
 Version 0.5.4 is named by the maintainer; it collects every change since 0.5.3 (#289, #290, #293).
