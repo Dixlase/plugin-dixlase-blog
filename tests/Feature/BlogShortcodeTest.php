@@ -82,7 +82,7 @@ class BlogShortcodeTest extends TestCase
         $this->assertStringContainsString('Post 4', $html);
         $this->assertStringNotContainsString('Post 1<', $html);
         $this->assertStringContainsString('href="'.route('dixlase-blog::front.index').'"', $html);
-        $this->assertStringContainsString(__('dixlase-blog::front.shortcode.more'), $html);
+        $this->assertStringContainsString(__('dixlase-blog::front.shortcode.more', ['title' => 'Blog']), $html);
     }
 
     public function test_count_layout_and_link_are_attributes(): void
@@ -92,13 +92,13 @@ class BlogShortcodeTest extends TestCase
         $list = $this->render(['count' => '2', 'layout' => 'list', 'link' => 'false']);
         $this->assertStringContainsString('dixlase-blog-embed--list', $list);
         $this->assertSame(2, substr_count($list, 'class="dixlase-blog-embed__item"'));
-        $this->assertStringNotContainsString(__('dixlase-blog::front.shortcode.more'), $list);
+        $this->assertStringNotContainsString(__('dixlase-blog::front.shortcode.more', ['title' => 'Blog']), $list);
 
         $full = $this->render(['count' => '1', 'layout' => 'full', 'link' => 'hide']);
         $this->assertStringContainsString('dixlase-blog-embed--full', $full);
         $this->assertStringContainsString('<h3 class="dixlase-blog-post__title"', $full);
         $this->assertStringContainsString('Body of post 4', $full);
-        $this->assertStringNotContainsString(__('dixlase-blog::front.shortcode.more'), $full);
+        $this->assertStringNotContainsString(__('dixlase-blog::front.shortcode.more', ['title' => 'Blog']), $full);
     }
 
     public function test_an_invalid_count_or_layout_falls_back(): void
