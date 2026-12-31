@@ -5,6 +5,23 @@ All notable changes to the Dixlase Blog plugin are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this plugin follows Semantic Versioning.
 
+## [0.5.6] — 2027-01-01
+
+Version 0.5.6 is named by the maintainer; it collects every change since 0.5.5 (#304, #306).
+
+### Added
+
+- The blog settings take a name for the blog index on this site. It is used for the index heading and page
+  title, the breadcrumb, the front-page body's title, the `[blog]` shortcode's link, the sidebar and search
+  labels and the feed's title and description. Left empty, the translated "Blog" is used, so nothing changes
+  until a site sets one (#306)
+
+### Fixed
+
+- The confirmation modals of the admin screens (move to trash, delete permanently, tag edit and delete,
+  category delete, comment delete and the personal data confirmation) open under the strict (CSP) Alpine
+  build: the buttons call core's `$openModal` magic (#304)
+
 ## [0.5.5] — 2026-12-21
 
 Version 0.5.5 is named by the maintainer; it collects every change since 0.5.4 (#297, #299).
