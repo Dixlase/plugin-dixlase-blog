@@ -34,7 +34,7 @@ a provider renders this view directly no parent composer has run.
     <section class="dixlase-blog-index">
         <header class="dixlase-blog-index__header">
             @if ($showHeading)
-                <h1 class="dixlase-blog-index__heading">{{ __('dixlase-blog::front.index.heading') }}</h1>
+                <h1 class="dixlase-blog-index__heading">{{ app(\Plugins\DixlaseBlog\App\Support\BlogSettings::class)->indexTitle() }}</h1>
             @endif
             <p class="dixlase-blog-index__feed">
                 <a href="{{ route('dixlase-blog::front.feed') }}" type="application/rss+xml">{{ __('dixlase-blog::front.index.feed_link') }}</a>

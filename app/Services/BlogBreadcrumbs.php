@@ -38,6 +38,7 @@ use Illuminate\Support\Carbon;
 use Plugins\DixlaseBlog\App\Models\BlogCategory;
 use Plugins\DixlaseBlog\App\Models\BlogPost;
 use Plugins\DixlaseBlog\App\Models\BlogTag;
+use Plugins\DixlaseBlog\App\Support\BlogSettings;
 
 /**
  * The breadcrumb trail of each public blog page: Home > Blog > ... > the
@@ -143,7 +144,7 @@ class BlogBreadcrumbs
 
         return [
             $this->item(__('dixlase-blog::front.breadcrumbs.home'), url('/'), $locale),
-            $this->item(__('dixlase-blog::front.index.heading'), route('dixlase-blog::front.index'), $locale),
+            $this->item(app(BlogSettings::class)->indexTitle(), route('dixlase-blog::front.index'), $locale),
         ];
     }
 

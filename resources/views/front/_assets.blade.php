@@ -13,6 +13,6 @@ current locale's RSS feed. Included by every front page.
 @push('styles')
     {!! load_plugin_assets('DixlaseBlog', ['css/style.scss', 'js/front.js']) !!}
     <link rel="alternate" type="application/rss+xml"
-          title="{{ __('dixlase-blog::front.feed_title', ['site' => config('app.name')]) }}"
+          title="{{ __('dixlase-blog::front.feed_title', ['site' => config('app.name'), 'title' => app(\Plugins\DixlaseBlog\App\Support\BlogSettings::class)->indexTitle()]) }}"
           href="{{ route('dixlase-blog::front.feed') }}">
 @endpush

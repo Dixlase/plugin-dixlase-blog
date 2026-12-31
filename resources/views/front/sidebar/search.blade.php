@@ -12,7 +12,7 @@ Sidebar widget: blog search. Overridable.
 <section class="dixlase-blog-widget dixlase-blog-widget--search">
     <h2 class="dixlase-blog-widget__title">{{ __('dixlase-blog::front.sidebar.search') }}</h2>
     <form class="dixlase-blog-search" role="search" method="GET" action="{{ route('dixlase-blog::front.search') }}">
-        <label class="dixlase-blog-search__label" for="dixlase-blog-widget-search-q">{{ __('dixlase-blog::front.search.label') }}</label>
+        <label class="dixlase-blog-search__label" for="dixlase-blog-widget-search-q">{{ __('dixlase-blog::front.search.label', ['title' => app(\Plugins\DixlaseBlog\App\Support\BlogSettings::class)->indexTitle()]) }}</label>
         <input class="dixlase-blog-search__input" id="dixlase-blog-widget-search-q" type="search" name="q"
                value="{{ $query }}" maxlength="100"
                placeholder="{{ __('dixlase-blog::front.search.placeholder') }}">

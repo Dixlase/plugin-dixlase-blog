@@ -17,8 +17,9 @@
 return [
 
     'index' => [
+        // The default name of the blog index; a site may rename it in the
+        // blog settings (#305).
         'title' => 'ブログ',
-        'heading' => 'ブログ',
         'description' => '最新の記事一覧です。',
         'no_posts' => 'まだ公開された記事はありません。',
         'feed_link' => 'RSS フィード',
@@ -26,7 +27,7 @@ return [
 
     // The [blog] shortcode (front/shortcode.blade.php).
     'shortcode' => [
-        'more' => 'ブログの一覧へ',
+        'more' => ':titleの一覧へ',
     ],
 
     'archive' => [
@@ -46,14 +47,14 @@ return [
     ],
 
     'search' => [
-        'label' => 'ブログ内を検索',
+        'label' => ':title内を検索',
         'placeholder' => 'キーワード',
         'button' => '検索',
         'no_results' => '検索に一致する記事はありません。',
     ],
 
     'sidebar' => [
-        'label' => 'ブログのサイドバー',
+        'label' => ':titleのサイドバー',
         'search' => '検索',
         'categories' => 'カテゴリ',
         'recent' => '最近の記事',
@@ -81,8 +82,8 @@ return [
         'tags' => 'タグ',
     ],
 
-    'feed_title' => ':site のブログ',
-    'feed_description' => ':site の最新ブログ記事。',
+    'feed_title' => ':site の:title',
+    'feed_description' => ':site の:titleの最新記事。',
 
 
     'pagination' => [

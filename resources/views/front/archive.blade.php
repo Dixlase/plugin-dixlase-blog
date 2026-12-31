@@ -54,7 +54,7 @@ $archiveLang for the heading. Overridable like index.blade.php.
 
             @if ($archiveType === 'search')
                 <form class="dixlase-blog-search" role="search" method="GET" action="{{ route('dixlase-blog::front.search') }}">
-                    <label class="dixlase-blog-search__label" for="dixlase-blog-search-q">{{ __('dixlase-blog::front.search.label') }}</label>
+                    <label class="dixlase-blog-search__label" for="dixlase-blog-search-q">{{ __('dixlase-blog::front.search.label', ['title' => app(\Plugins\DixlaseBlog\App\Support\BlogSettings::class)->indexTitle()]) }}</label>
                     <input class="dixlase-blog-search__input" id="dixlase-blog-search-q" type="search" name="q"
                            value="{{ $archiveLabel }}" maxlength="100"
                            placeholder="{{ __('dixlase-blog::front.search.placeholder') }}">

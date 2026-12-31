@@ -11,9 +11,9 @@ included; readers are expected to follow the link to the site).
 --}}<?php echo '<?xml version="1.0" encoding="UTF-8"?>'."\n"; ?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
     <channel>
-        <title>{{ __('dixlase-blog::front.feed_title', ['site' => $siteName]) }}</title>
+        <title>{{ __('dixlase-blog::front.feed_title', ['site' => $siteName, 'title' => app(\Plugins\DixlaseBlog\App\Support\BlogSettings::class)->indexTitle()]) }}</title>
         <link>{{ $blogUrl }}</link>
-        <description>{{ __('dixlase-blog::front.feed_description', ['site' => $siteName]) }}</description>
+        <description>{{ __('dixlase-blog::front.feed_description', ['site' => $siteName, 'title' => app(\Plugins\DixlaseBlog\App\Support\BlogSettings::class)->indexTitle()]) }}</description>
         <language>{{ $language }}</language>
         <atom:link href="{{ $feedUrl }}" rel="self" type="application/rss+xml" />
         @if ($posts->isNotEmpty() && $posts->first()->published_at)

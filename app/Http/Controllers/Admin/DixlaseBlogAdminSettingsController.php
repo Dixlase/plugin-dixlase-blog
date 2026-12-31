@@ -85,6 +85,8 @@ class DixlaseBlogAdminSettingsController extends Controller
         return $this->screen('listing', [
             'siteUrl' => rtrim(url('/'), '/'),
             'routeSlugMax' => BlogSettings::ROUTE_SLUG_MAX,
+            'indexTitleMax' => BlogSettings::INDEX_TITLE_MAX,
+            'indexTitleDefault' => __('dixlase-blog::front.index.title'),
             'postsPerPageMin' => BlogSettings::POSTS_PER_PAGE_MIN,
             'postsPerPageMax' => BlogSettings::POSTS_PER_PAGE_MAX,
             'indexLayoutOptions' => [

@@ -312,6 +312,8 @@ return [
         'route_slug_help' => 'The first part of every public blog address, such as /blog or /news. Changing it changes the address of every post, category and feed: links shared elsewhere stop working unless you redirect them. A prefix used by another plugin or reserved by the site is refused.',
         'route_slug_format' => 'Use lower-case letters, digits and hyphens, starting with a letter or digit.',
         'route_slug_locale' => 'A language code cannot be the blog URL.',
+        'index_title_label' => 'Blog name',
+        'index_title_help' => 'What the blog is called on the site: the heading and page title of the blog index, the breadcrumb back to it, the search and the feed. Leave it empty for the default, “:default”. One name is shown in every language. Up to :max characters.',
         'posts_per_page_label' => 'Posts per page',
         'posts_per_page_help' => 'How many posts the blog index and the category, tag and date archives show on one page (:min to :max). The top page in full pages by the same number.',
         'index_layout_label' => 'Blog top page',

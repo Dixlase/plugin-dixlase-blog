@@ -13,7 +13,7 @@ themes/<theme>/plugins/DixlaseBlog/resources/views/ (one theme).
 
 @extends('themes::layouts.app')
 
-@section('title', __('dixlase-blog::front.index.title'))
+@section('title', app(\Plugins\DixlaseBlog\App\Support\BlogSettings::class)->indexTitle())
 @section('description', __('dixlase-blog::front.index.description'))
 
 @include('dixlase-blog::front._assets')
