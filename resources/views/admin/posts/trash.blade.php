@@ -94,7 +94,7 @@ Dixlase Blog is dual-licensed. Same terms as edit.blade.php.
                                                 size="sm"
                                                 icon="fas fa-trash"
                                                 class="!text-red-600 hover:!text-red-900 dark:!text-red-400 dark:hover:!text-red-300"
-                                                :xClick="'openModal(\'force-delete-modal-' . $post->id . '\')'"
+                                                :xClick="'$openModal(\'force-delete-modal-' . $post->id . '\')'"
                                                 :title="__('dixlase-blog::admin.trash.delete_forever')"
                                             />
                                             <x-ui-modal

@@ -167,7 +167,7 @@ Dixlase Blog is dual-licensed. You may use this file under either:
                                                 size="sm"
                                                 icon="fas fa-trash"
                                                 class="!text-red-600 hover:!text-red-900 dark:!text-red-400 dark:hover:!text-red-300"
-                                                :xClick="'openModal(\'delete-post-modal-' . $post->id . '\')'"
+                                                :xClick="'$openModal(\'delete-post-modal-' . $post->id . '\')'"
                                                 :title="__('dixlase-blog::admin.post_index.delete')"
                                             />
                                             <x-ui-modal

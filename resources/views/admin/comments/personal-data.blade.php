@@ -89,7 +89,7 @@ remove the personal data from them or delete them.
                     </form>
                     <x-form-button type="button" size="sm" :variant="$mode === 'delete' ? 'danger' : 'warning'"
                         :icon="$mode === 'delete' ? 'fas fa-trash' : 'fas fa-user-slash'"
-                        :xClick="'openModal(\'personal-data-' . $mode . '-modal\')'">
+                        :xClick="'$openModal(\'personal-data-' . $mode . '-modal\')'">
                         {{ __('dixlase-blog::admin.personal_data.'.$mode) }}
                     </x-form-button>
                     <x-ui-modal

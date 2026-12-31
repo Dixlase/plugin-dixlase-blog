@@ -125,7 +125,7 @@ drops that would go deeper than BlogCategory::MAX_DEPTH.
                 size="sm"
                 icon="fas fa-trash"
                 class="!text-red-600 hover:!text-red-900 dark:!text-red-400 dark:hover:!text-red-300"
-                :xClick="'openModal(\'delete-cat-modal-'.$category->id.'\')'"
+                :xClick="'$openModal(\'delete-cat-modal-'.$category->id.'\')'"
                 :title="__('dixlase-blog::admin.category.delete')"
                 :aria-label="__('dixlase-blog::admin.category.delete')"
             />

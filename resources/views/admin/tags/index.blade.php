@@ -10,7 +10,7 @@ The Tags screen, modelled on the media library's: every tag with its
 slug, language and number of posts, a form to add one, and per row a
 modal to rename it and one to delete it. The language can be chosen
 only while the site serves several. The modals are core's
-<x-ui-modal>, opened with openModal(); each submits its row's form.
+<x-ui-modal>, opened with $openModal(); each submits its row's form.
 --}}
 
 @extends('layouts.admin')
@@ -101,7 +101,7 @@ only while the site serves several. The modals are core's
                                         variant="ghost"
                                         size="sm"
                                         icon="fas fa-pen"
-                                        :xClick="'openModal(\'edit-tag-modal-'.$tag->id.'\')'"
+                                        :xClick="'$openModal(\'edit-tag-modal-'.$tag->id.'\')'"
                                         :title="__('dixlase-blog::admin.tags.edit_action', ['name' => $tag->name])"
                                         :aria-label="__('dixlase-blog::admin.tags.edit_action', ['name' => $tag->name])"
                                     />
@@ -111,7 +111,7 @@ only while the site serves several. The modals are core's
                                         size="sm"
                                         icon="fas fa-trash"
                                         class="!text-red-600 hover:!text-red-900 dark:!text-red-400 dark:hover:!text-red-300"
-                                        :xClick="'openModal(\'delete-tag-modal-'.$tag->id.'\')'"
+                                        :xClick="'$openModal(\'delete-tag-modal-'.$tag->id.'\')'"
                                         :title="__('dixlase-blog::admin.tags.delete_action', ['name' => $tag->name])"
                                         :aria-label="__('dixlase-blog::admin.tags.delete_action', ['name' => $tag->name])"
                                     />
