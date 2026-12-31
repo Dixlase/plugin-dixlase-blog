@@ -60,7 +60,7 @@ Titles are h3: the content around it carries the section's own heading.
 
     @if ($showLink)
         <p class="dixlase-blog-embed__more">
-            <a href="{{ route('dixlase-blog::front.index') }}">{{ __('dixlase-blog::front.shortcode.more') }}</a>
+            <a href="{{ route('dixlase-blog::front.index') }}">{{ __('dixlase-blog::front.shortcode.more', ['title' => app(\Plugins\DixlaseBlog\App\Support\BlogSettings::class)->indexTitle()]) }}</a>
         </p>
     @endif
 </div>

@@ -37,6 +37,23 @@ what the cards and the latest posts show.
             <x-form-error name="route_slug" />
         </div>
 
+        {{-- The blog index's name on this site; empty is the default (#305). --}}
+        <div class="max-w-xl">
+            <x-form-label
+                for="index_title"
+                :text="__('dixlase-blog::admin.settings.index_title_label')"
+            />
+            <x-form-text
+                id="index_title"
+                name="index_title"
+                :maxlength="$indexTitleMax"
+                :value="old('index_title', $blogSettings['index_title'])"
+                :placeholder="$indexTitleDefault"
+            />
+            <x-form-help-text :text="__('dixlase-blog::admin.settings.index_title_help', ['default' => $indexTitleDefault, 'max' => $indexTitleMax])" />
+            <x-form-error name="index_title" />
+        </div>
+
         <div class="max-w-xs">
             <x-form-label
                 for="posts_per_page"

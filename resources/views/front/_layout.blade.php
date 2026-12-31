@@ -30,7 +30,7 @@ Overridable like the pages.
     </div>
 
     @if ($sidebar['enabled'])
-        <aside class="dixlase-blog-sidebar" aria-label="{{ __('dixlase-blog::front.sidebar.label') }}">
+        <aside class="dixlase-blog-sidebar" aria-label="{{ __('dixlase-blog::front.sidebar.label', ['title' => app(\Plugins\DixlaseBlog\App\Support\BlogSettings::class)->indexTitle()]) }}">
             @foreach ($sidebar['widgets'] as $widget)
                 @include('dixlase-blog::front.sidebar.'.$widget['key'], $widget['data'])
             @endforeach

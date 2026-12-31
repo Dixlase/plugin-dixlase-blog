@@ -108,6 +108,9 @@ class BlogSettings
     /** The rate limit period, in minutes (one day at most). */
     public const COMMENT_RATE_DECAY_MINUTES_MAX = 1440;
 
+    /** The longest name the blog index may be given (#305). */
+    public const INDEX_TITLE_MAX = 60;
+
     /** Where a new post keeps its body, CSS and JavaScript (ContentStorageType slugs). */
     public const STORAGE_TYPES = ['database', 'file'];
 
@@ -120,6 +123,9 @@ class BlogSettings
     public const DEFAULTS = [
         // The first path segment of every public blog URL.
         'route_slug' => 'blog',
+        // The blog index's name on this site ("News", for one that uses the
+        // blog that way). Empty: the translated default, "Blog" (#305).
+        'index_title' => '',
         // Ten pages evenly in the two-column cards and keeps a page of
         // posts in full to a readable length.
         'posts_per_page' => '10',
@@ -180,6 +186,20 @@ class BlogSettings
         return preg_match(self::ROUTE_SLUG_PATTERN, $slug) === 1 && strlen($slug) <= self::ROUTE_SLUG_MAX
             ? $slug
             : self::ROUTE_SLUG_DEFAULT;
+    }
+
+    /**
+     * The blog index's name: its heading, its page title, the breadcrumb
+     * back to it and the phrasings that name it. An empty stored value
+     * reads as the translated default, in the current locale (#305).
+     */
+    public function indexTitle(): string
+    {
+        $title = trim((string) $this->value('index_title'));
+
+        return $title !== ''
+            ? mb_substr($title, 0, self::INDEX_TITLE_MAX)
+            : (string) __('dixlase-blog::front.index.title');
     }
 
     /**

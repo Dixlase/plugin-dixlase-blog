@@ -69,6 +69,8 @@ class BlogSettingsUpdateRequest extends FormRequest
                 // Locale codes are the first segment of localized URLs.
                 Rule::notIn(LocaleHelper::supportedLocales()),
             ],
+            // Empty: the translated default name (#305).
+            'index_title' => ['sometimes', 'nullable', 'string', 'max:'.BlogSettings::INDEX_TITLE_MAX],
             'posts_per_page' => [
                 'sometimes',
                 'required',
@@ -215,6 +217,7 @@ class BlogSettingsUpdateRequest extends FormRequest
             'latest_body' => __('dixlase-blog::admin.settings.latest_body_label'),
             'card_columns' => __('dixlase-blog::admin.settings.card_columns_label'),
             'route_slug' => __('dixlase-blog::admin.settings.route_slug_label'),
+            'index_title' => __('dixlase-blog::admin.settings.index_title_label'),
             'sidebar_position' => __('dixlase-blog::admin.settings.sidebar_position_label'),
             'sidebar_recent_count' => __('dixlase-blog::admin.settings.sidebar_recent_count_label'),
             'comment_moderation' => __('dixlase-blog::admin.settings.comment_moderation_label'),

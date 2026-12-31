@@ -38,6 +38,7 @@ use App\DTO\Front\FrontPageBodyResult;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\View;
 use Plugins\DixlaseBlog\App\Models\BlogPost;
+use Plugins\DixlaseBlog\App\Support\BlogSettings;
 
 /**
  * Offers the blog's top page as the body of a theme's front page (#257).
@@ -125,7 +126,7 @@ final class BlogFrontPageBodyProvider implements FrontPageBodyProviderInterface
                     // already is, so there is nothing to show.
                     'breadcrumbs' => [],
                 ])->render(),
-                title: __('dixlase-blog::front.index.title'),
+                title: app(BlogSettings::class)->indexTitle(),
                 description: __('dixlase-blog::front.index.description'),
                 // The blog's own stylesheet and script, plus the per-post CSS
                 // that the full-text layout needs. index.blade.php pushes both

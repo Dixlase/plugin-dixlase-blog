@@ -17,8 +17,9 @@
 return [
 
     'index' => [
+        // The default name of the blog index; a site may rename it in the
+        // blog settings (#305).
         'title' => 'Blog',
-        'heading' => 'Blog',
         'description' => 'Latest blog posts.',
         'no_posts' => 'No posts have been published yet.',
         'feed_link' => 'RSS feed',
@@ -26,7 +27,7 @@ return [
 
     // The [blog] shortcode (front/shortcode.blade.php).
     'shortcode' => [
-        'more' => 'All posts',
+        'more' => 'All posts in :title',
     ],
 
     'archive' => [
@@ -46,14 +47,14 @@ return [
     ],
 
     'search' => [
-        'label' => 'Search the blog',
+        'label' => 'Search :title',
         'placeholder' => 'Keywords',
         'button' => 'Search',
         'no_results' => 'No posts match your search.',
     ],
 
     'sidebar' => [
-        'label' => 'Blog sidebar',
+        'label' => ':title sidebar',
         'search' => 'Search',
         'categories' => 'Categories',
         'recent' => 'Recent posts',
@@ -81,8 +82,8 @@ return [
         'tags' => 'Tags',
     ],
 
-    'feed_title' => ':site — Blog',
-    'feed_description' => 'Latest blog posts from :site.',
+    'feed_title' => ':site — :title',
+    'feed_description' => 'The latest posts in :title from :site.',
 
 
     'pagination' => [
