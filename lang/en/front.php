@@ -27,7 +27,7 @@ return [
 
     // The [blog] shortcode (front/shortcode.blade.php).
     'shortcode' => [
-        'more' => 'All posts',
+        'more' => 'All posts in :title',
     ],
 
     'archive' => [
