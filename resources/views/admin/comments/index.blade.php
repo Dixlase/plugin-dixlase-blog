@@ -175,7 +175,7 @@ its own small form, listed after the table.
                                                 @if ($row['can_delete'])
                                                     <x-form-button type="button" variant="ghost" size="sm" icon="fas fa-trash"
                                                         class="!text-red-600 hover:!text-red-900 dark:!text-red-400 dark:hover:!text-red-300"
-                                                        :xClick="'openModal(\'comment-delete-modal-' . $row['id'] . '\')'"
+                                                        :xClick="'$openModal(\'comment-delete-modal-' . $row['id'] . '\')'"
                                                         :title="__('dixlase-blog::admin.comments.action_delete')" />
                                                     <x-ui-modal
                                                         :id="'comment-delete-modal-'.$row['id']"
